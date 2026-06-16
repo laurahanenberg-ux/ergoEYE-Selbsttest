@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ergoEYE Selbsttest – Kaleyedoskop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #16463A;
+      --berry: #9B2D4F;
+      --cream: #F4EFE8;
+      --cream-dk: #E5DDD0;
+      --text: #1C1C1C;
+      --text-light: #666;
+      --white: #ffffff;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Outfit', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+    /* HEADER */
+    .site-header {
+      background: var(--cream);
+      border-bottom: 1px solid var(--cream-dk);
+      padding: 14px 24px;
+      text-align: center;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .site-header img { height: 44px; }
+
+    /* PROGRESS */
+    .progress-wrap { background: var(--cream-dk); height: 3px; }
+    .progress-bar { background: var(--berry); height: 3px; width: 0%; transition: width 0.4s ease; }
+
+    /* SCREENS */
+    .screen { display: none; max-width: 660px; margin: 0 auto; padding: 36px 24px 100px; }
+    .screen.active { display: block; }
+
+    /* TYPOGRAPHY */
+    .area-label {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--berry); margin-bottom: 6px;
+    }
+    h1 {
+      font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600;
+      color: var(--green); margin-bottom: 14px; line-height: 1.25;
+    }
+    .intro-text { font-size: 15px; line-height: 1.7; color: var(--text-light); margin-bottom: 32px; }
+    .q-label { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 10px; line-height: 1.55; }
+    .q-hint { font-size: 13px; color: var(--text-light); margin-bottom: 8px; font-style: italic; }
+    .q-block { margin-bottom: 28px; }
+    .section-divider { border: none; border-top: 1px solid var(--cream-dk); margin: 32px 0; }
+
+    /* OPTIONS (radio / checkbox) */
+    .opt-list { display: flex; flex-direction: column; gap: 7px; }
+    .opt-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 11px 14px; background: var(--white);
+      border-radius: 8px; border: 1.5px solid var(--cream-dk);
+      cursor: pointer; transition: border-color 0.18s, background 0.18s;
+      user-select: none;
+    }
+    .opt-item:hover { border-color: var(--green); }
+    .opt-item.sel { border-color: var(--green); background: #EDF5F2; }
+    .opt-item input { margin-top: 3px; accent-color: var(--green); flex-shrink: 0; pointer-events: none; }
+    .opt-item span { font-size: 14px; line-height: 1.45; }
+
+    /* SCALE (nie/manchmal/oft/immer) */
+    .scale-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+    .scale-cell {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      padding: 10px 4px; background: var(--white);
+      border-radius: 8px; border: 1.5px solid var(--cream-dk);
+      cursor: pointer; transition: border-color 0.18s, background 0.18s;
+      user-select: none;
+    }
+    .scale-cell:hover { border-color: var(--green); }
+    .scale-cell.sel { border-color: var(--green); background: #EDF5F2; }
+    .scale-cell input { accent-color: var(--green); pointer-events: none; }
+    .scale-cell span { font-size: 12px; color: var(--text-light); text-align: center; }
+
+    /* CONDITIONAL BLOCK */
+    .cond-block {
+      display: none; margin-top: 4px; padding: 16px;
+      background: #FAF6F0; border-left: 3px solid var(--berry);
+      border-radius: 0 8px 8px 0;
+    }
+    .cond-block.show { display: block; }
+    .cond-label { font-size: 11px; color: var(--berry); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+
+    /* NAV FOOTER */
+    .nav-footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--white); border-top: 1px solid var(--cream-dk);
+      padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;
+      z-index: 99;
+    }
+    .nav-info { font-size: 13px; color: var(--text-light); }
+    .btn-primary {
+      background: var(--green); color: var(--white); border: none;
+      padding: 11px 26px; border-radius: 50px;
+      font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 500;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: #1C5A4A; }
+    .btn-back {
+      background: transparent; color: var(--text-light);
+      border: 1.5px solid var(--cream-dk); padding: 11px 18px;
+      border-radius: 50px; font-family: 'Outfit', sans-serif;
+      font-size: 14px; cursor: pointer;
+    }
+    .btn-large {
+      background: var(--berry); color: var(--white); border: none;
+      padding: 15px 36px; border-radius: 50px;
+      font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 500;
+      cursor: pointer; display: inline-block; margin-top: 8px;
+    }
+    .error-msg { color: var(--berry); font-size: 13px; margin-top: 4px; display: none; }
+    .error-msg.show { display: block; }
+
+    /* START SCREEN */
+    .start-hero { text-align: center; padding: 32px 0 24px; }
+    .start-hero h1 { font-size: 34px; margin-bottom: 16px; }
+    .area-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 28px; }
+    .chip {
+      background: var(--white); border: 1px solid var(--cream-dk);
+      border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--text-light);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .start-note { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 12px; line-height: 1.6; }
+
+    /* RESULTS */
+    .results-banner {
+      background: var(--green); color: var(--white);
+      padding: 28px 24px; text-align: center;
+      margin: -36px -24px 28px;
+    }
+    .results-banner h1 { color: var(--white); font-size: 26px; }
+    .results-banner p { opacity: 0.8; margin-top: 8px; font-size: 14px; }
+    .area-card {
+      background: var(--white); border-radius: 12px;
+      padding: 22px; margin-bottom: 16px;
+    }
+    .area-card-title { font-family: 'Fraunces', serif; font-size: 17px; color: var(--green); margin-bottom: 6px; }
+    .score-pill {
+      display: inline-block; font-size: 12px; font-weight: 500;
+      padding: 4px 12px; border-radius: 50px; margin-bottom: 12px;
+    }
+    .pill-green { background: #DFF0EA; color: var(--green); }
+    .pill-mid { background: #FEF0DC; color: #8B5200; }
+    .pill-high { background: #FADDE6; color: var(--berry); }
+    .pill-flag { background: #FADDE6; color: var(--berry); }
+    .result-text { font-size: 14px; line-height: 1.7; color: var(--text); }
+    .flag-card { background: #FDF0F4; border-radius: 8px; padding: 13px 15px; margin-top: 10px; }
+    .flag-card.strong { border-left: 3px solid var(--berry); }
+    .flag-card.cta { background: var(--green); }
+    .flag-card.cta .flag-lbl { color: rgba(255,255,255,0.7); }
+    .flag-card.cta .flag-txt { color: var(--white); }
+    .flag-card.cross { background: #F3EFF9; }
+    .flag-card.cross .flag-lbl { color: #6B4F8C; }
+    .flag-lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--berry); margin-bottom: 5px; }
+    .flag-txt { font-size: 14px; line-height: 1.65; }
+    .hints-list { margin-top: 10px; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .hints-list li { font-size: 13px; line-height: 1.5; color: var(--text); padding: 7px 10px; background: #F9F6F1; border-radius: 6px; }
+    .hints-list li::before { content: '→ '; color: var(--berry); font-weight: 600; }
+    .results-outro { text-align: center; margin: 28px 0 16px; }
+    .results-outro p { font-size: 15px; line-height: 1.7; color: var(--text-light); margin-bottom: 20px; }
+    .disclaimer-txt { font-size: 12px; color: var(--text-light); text-align: center; line-height: 1.7; margin-top: 20px; }
+    .cross-section-title { font-family: 'Fraunces', serif; font-size: 16px; color: var(--green); margin: 24px 0 12px; }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 24px; }
+      .scale-grid { grid-template-columns: repeat(2,1fr); }
+      .area-chips { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAACgCAYAAAAhKfa4AABdEUlEQVR42u19eZgdRbn+V1VdvZ19P3POzDmzTybJZCEmBEgcQhKMwCUoDl4ERNEbFUTgRq/bT0dwu6hRgqKGKyCiqAlXhKsRWWUVSIBASCALCdkmmSSTzGRmzpylu+v3x1RPOidn1myA9T5PP5Oc06e7qrrqrbe/+ur7EAgIvLOAAADzvxY/jjwBIUAIAQAAYwwQQsAYG/h/CWB+MH49JppZ4N0yGAQE3imkDABg2h8SQuCCCy7wr1+/vjKTyVRns9lq0zQThmGEEEJehJDS19eHNU2zcrlcp6IofQCwX5bl3RjjLV6vd/PMmTO33Xvvvb2WdQTPEwdZCwgICAgMQsySUxkvXLjQX1lZeW44HP5vt9v9mCzLewghDCHEOKmO6EAIMUIIo5Tu0jTtb8Fg8GvpdHrm0qVLFVt98/sTIVQEhIIWEBgES5Ys0W655Zb5Bw8e/Eg+n59nmmaZaZoDpE0IsTDGOyVJeluSpLcRQrs8Hk9uz549Bw3DYAAA8XjcVygUpGw2q2OM04VCIW2aZo1pmmFbPWOMgRCyUVGUv/r9/t+3tbWtcihrIswfAgICAlwYTJw4MRaJRL6qadomQohTARuU0o5YLPatZDL5kSlTpoxvbW3VCSHgUL+DX7yf1OH8888P1NTUTAsEAv+h6/o9kiRts5U4IYRpmvZEOBy+5IknnpCKzB8CAgIC/1Ig/MAAgOrr6yepqrrfScr8MAHAJIT0hUKhLxURsm2SkIY5jjJbIISgpaXFHY/HF7jd7l8TQjoBgGGMmaIoL/t8vk+0trbK/HR7UVFAQEDgPa+WcTFRT5s2jQYCgQWqqq7hqtbi5HyEHdnj8fy5paXFx38rjfHeklMZI4SgrKzsMoyxAQA5+16qqr4SiUQ+jDEWalpAQOA9D2wTYiKRuDAWi53jUMQSAMCiRYt0r9d7syRJNjkX4LAtuAAATFXVl5qamqrHSNLFhC0DAAkEArP4QuLBSCTyX7Isv2oTtcvlus9xP7GIKCAg8J40acDq1atpIBD4CSGEEUKY2+2+o76+vsppsuAEfqaqqqsc3hqGk6RlWW6rqKiYdRxImgAANDU1vZ8QwiRJyrW0tPhaW1vlQCDwZUppF7/f/nA4/CmHmhYmDwEBgfcEJACAadOmpVwu19PFLnKU0oNer7d1wYIFXuf5y5Yto16v95uSJOWL1LTBf5eLRqOXcRU+VmWLAQB0XZ8C/YuFZlVV1SRb6afT6XGapv0NIcQwxszr9d51+eWXu4TJQ0BA4D1DzlVVVdMVRdkBfCFO1/UnCCHd4LAvy7K8ORgMfooxhpwEWF5ePl3TtOeK1LQJABYhhIVCoa9wZYvHQNIYAKCurm6yreprampOc5g/gBACoVDoy4SQAgAwXddXT5gwoeY4qHcBAQGBU0vO1dXVcymlnQDAJEkyYrHY5wkhkEwm63Rdv41S2uckak3TnkskEvOcHhuMMeLz+RZTSnscatoEAANjzHw+3y8JIWMxP2AAgPr6+nGEEANjzFKp1FmO7wY8OBKJxFxZlndxk8eOqqqq6YKkBQQE3s3KeZ6iKFluksgkk8kPO79HCMG4ceMmapp2lyRJOZuoCSFM1/Xl1dXVTU6iHjdu3ESPx/M4xpg5iLrAF/Puv+GGG7RRmh8wAMD48eNTkiRlMMasrKzs3BLXkPh5taqqvsbr0xGLxU4XJC0gIPBuAgEASKfTMyVJshfZeqLR6Fz+PXWQI7GJuqam5jRd1/9ACBlwr5MkKev1en88ffr0uFNNh8PhG+wFPG7yyHHzwzOzZs2KjIKkEQDAlClTIpIkHUAIsXg8fvEgpCsBAMyaNSvi8Xhe4uXrqKqqmjHKSUFAQEDglMC26VbLstzOlWZPKpU6p4ici38zQNRlZWVnqar6IMZ4gKhlWd4ZDAZvcChkqK+vH+dyuR50qOks9LvhrZs0aVLVCJUtAgC47LLLvLIstwEAi0QinxjitwQA4JOf/GTE4/G8zMvW3tDQ0CBIWkBA4J0MBAB4wYIFXlVV13KFmY9EIucOQc7FRD3gK51Kpc5xqGSGEGKKoqwJBoMt9kIixhii0ehnKKUH+Xl9AMAURdlRXV3dNAKSRgAAra2tMqV0EwCwYDD4hWF+R2wlrWnaOgBgmqZtnDt3bgiO3ogjICAg8I6AhDEGj8fzZ+DeGsFg8MoRkvMR5Ddv3jyf2+1ezr07XnG5XH+xlTL3AnkkHo832/bpysrKBrfb/Xd+jsGVbUc6nZ45EiXNGEOqqq4BAOb3+78+gt8QAID3ve991Yqi7AYA5na7H2WM2VvYxWYWAQGBdwwIAEAoFLoaY8wQQszn893CCXRU5HzOOefEdF3/J/TblF+YNWtWBGMM4XC4WVXVB2yi5htd7kkmk5NsNe3z+b5IKc1wNW1SSrtTqdS8YSYJRAgBXdefBQDm9Xp/MELziAQAUFtb22wvcAYCgR/zOotFQwEBgXcEMACgmpqaWtsNTtO0p7malEaoJiUAgKampmpVVddxRbrywgsv9Di/RwhBOBx+v9vt/quDqDNer3dpXV1dEgAgnU436rpu70K0JEnqTaVSFwxBuhhjDJqmrQQA5nK5ftHa2opHSLIUAKCsrOx6jDEjhLB0On2Rc8IREBAQOKXqGSEEmqY9BP125y7H9u2R2GNtF7Ypsixv4+r7d6tXr6ZF17DNB4AxhlAoNFdRlP+zN7BQSvf6/f5vLl26VCGEgM/n+7YkSfYiY97h4kdLld/tdv+eTwz38M/l0Zh2+O8tVVXb58+fHwVhjxYQEHgnmDbC4fClCCGGEGKBQOAzIzQRDJBlZWXl+2VZ3sd//zO+6QQ5SFkqpUgJIVBTUzPH5XK9BId3JG73er3XUkohkUicSSndzieOfDweL0XSEkIIPB7PLziZb542bdpodgpKfIL6FTetMI/H83u+u1GoaAEBgVMCBAC4ubnZTSl9m5s2nhoFMVEAgIqKigslSepFCLFQKPQ9/nu5WH3yZLDS+PHja8vKyi4KBALfcblcf1EU5SVKaQf0x+koAF9IpJRu8nq9/37eeeeldV1fzs0hzOfzfaiIpCUAAJ/P9x047NZ3oLq6eiTBmAgAQCQSWcBNLiYAFAghLJlMzhGmDgEBgVMFCQAgEAh8mZNfIR6PTx+GlOzXfgoAkEgk/p0QYnt8XOskY0IIzJ8/P1pZWdkciUS+6PV6V6iquoFSmnf4PjsPkx8DG1cwxkxV1RdTqdTF4XD4hwihbkKIUVZW9iFHHSROsp/nW83fkmV5ryRJVjKZ/PAQi34IAEhLS4smy/JmODLa3paampoKfo7w6BAQEDjp6hk1Nzf7FUXZA/2+x390RJZzkvFRJgqEEESj0c9KksQkSdqXSqUuW7ZsmV5VVTU7kUh81u/3/1LX9edkWe4YJElsziZD27Rhe4/YCWKdv+E+1E+FQqHnMMYFSZIK5eXlH+LlVQEA4vH4h/l5z59//vnVlNKNhBAWDoe/4HgrQMWmDa/XezO/VwEADEKIkUwmne59wg4tICBw8tWzx+P5AleqhXA4PJUrY6UUKWGMgTEmzZ49uyIUCn2P5x3Mu1yu9bquP0wpPViUi9CpjAv8sEOPMkop0zRtndfrvSMSiXyurKzsA263+yy32z27srLywmAw+HmXy3WXLMubnIobIZQHAEuWZcMRdwOnUqmzuGlk3xNPPCGdfvrpMU3TnsMYs0Ag8D1HxLyBnY91dXVTJEmy03PlEUIsGAx+tciEIiAgIHByFfSiRYsopXQ99Nue/+hUxxhjaG1t1SdOnDiuoqJiYTgc/rrH41muadrrjoh0RxwYYyZJUp+qqlt1Xf+H3+//cSKRWKqqaicnQJMvAu4LBoM/ampqmsYYw0MljkUIwQ033KDF4/HzdF2/30HUeQCwKKW9VVVVswEAampqJhBCTEmSslOnTk0DACxevNjlcrn+l6fbWuYIhSphjEHX9acdip7puv6Ew4YOFRUVExzmFGGLFhAQOOE4YmGMEGKk0+lLKyoqZkUikc8FAoFbdV1/WJblbaXME1yl9qiqusntdq8MBoNLYrHYpyorK5vHjx9fyxhDlFJIpVIXK4rypm3KkCSJBQKB22bOnJksUR7bhOI8jjKrxGKxsxVFecZhkmCyLB+or68f19raqlJKuwkhrK6uboptomGMIY/H8wuMMXO5XH+yA/b7/f7L+XXy0L8p5sD48eNTXGHT5cuXy4qirFMUZRtjbCyxqgUEBARGT9AOv2ELIdQnSVJP8cIdQohJkmTKsrzV7XY/EggElsbj8c+Wl5c3T5s2LcUYkxwppAbAgyD93Xk9RVF2VlRUnFuUw3CkpOd01wPGGPL5fN+yTSycpN/61Kc+FaOUrkMIsbKysg84zBSY71L8Fs/6/Y9JkyZN5O57FgDkMMYsGo1eyn+jYIzB6/XeAzxLS3l5+fuFihYQEDjhpg0AgPPPPz9gByiyF+Uopft1XX/B6/XeFQqFvphOp8+bMmVK3ZIlSzRCCAxiiiDAF+mWLl2qhMPhr8uy3Os0G6iq+sq0adNSDmI+FiVKAABzNf0JvpElB/2+y4+pqvo8ALBwOPzpovsRhBBEIpGreV3tMhrQv7nld84Fx1Ao9BWurvugP77HnWILuICAwEkxb0Sj0Qu5x4QRCoUWNzQ0vK+5uTk8BBHbW6dts8MRW6lTqdRZuq4/7zCH5KHftv36rFmzAg6yPF6TDAUAiMfjVziVNELIgP6YGt8vuicCABkhBMlk8quOCcSSZXl7c3Oz375meXn5An5NO+sLU1W1/eqrr3Y7JzkBAQGB4w0JAMDr9S4FAEtRlNdLmClIERGjQUwOcPnll7v8fv8PCCEWHJnKypRleU9DQ0PlCTQNUO7u93VuTsnz+zOv13tPkcvggGnH4/H8lk8kOUKI0xyCGhoaKiml+7npw45nbWKMWSKRmCfMHAICAifUxEEIAVVVXwAA5vP5lvHAQvIIleFAYP7y8vIPqKq6zlbifr//RU58BiGERSKRBcdZOZdU0hhjcLlcDznNKo4dkc44IJBIJKY61DHzeDw/tyP2tba2qqqqvuI0fTgmHebxeP77BNdHQEDgX5mcAQAmTpwYkySpCyHEotHo5SMknQHVfMEFF4S9Xu/tTp9nn893q9vt/qP9f03T7jlJNlsMAGjatGk1PEypAf2Lkm87gjUhACA84t1fbQLWNG0bj7Znb1i50+kd4jgM6HfBKyZ9AQEBgeMGAgCQTCbP5u51Znl5+UQH0Q35O4wxxOPxixVFeduhLAuSJL3V0NBwJsY4C/1eD9mKiooaOHnR4CSEEAQCgdt4uSxKafcZZ5wRtU0hAACBQOAMbgopYIxZPB63FT6Ew+FP29/B0T7eFvR7iux1hE8VdmgBAYHjS2QAAH6//2ro38m3Z968eb4hCGdANZ9zzjkxn893jx3+k6vKAkKIRSKRK7xeb6tNaLqu31fC/nvCVXR9ff04SZIK0B9DmjlTZvFNKY/bZOtyuWyvDKipqTmNUprldbJKELQdl9pqaGhoGsGEJiAgIDA2gvZ6vT/iZoBVjp11g6rmioqKS1RV3ekgZjuokUUp3XTdddf5JUlqA76JJRaLne8k95NlvuEmjGe5imfxePw8+8tQKHQON8lYlNI906dPDwEAbmlp8amqugkOb0lngxz2QuG/jdAkJCAgIDA6EwffoHIvV5H3l1C6yCafWbNmRXw+3z0OW7Pz9d/g4UUXBgKBDzqC7rc3NzefCnc0CQAgGAx+E7hvdygUuhqgf2OLLMv/gP5NOSwQCHzMnnw8Hs/vS9St1GG/LVwtCFpAQOCEmAK4ynwE+hfyflVENgMZuSsqKi502JqLX/0N6PcfflWSJFAUxY5nwTRNe+gULaQRAIBUKmUrZeb1en8MAMjr9Z5r72pUFOUp+60hGo1+dgi781EEDf3+1TcJghYY8wAUTSAwBBgPhOThbJ0vUqDWDTfcoHm93lvb2toeyOVyaU7GR2W5xhijYDB4bWVlZY1hGLP4eUAIedOyrFPRFxkAQFlZ2RZCSBYAwDTNWkIIy2az/8+yLEYIMSORyBcRQqyysnLygQMHfmJZljkaU0wul/OLbiQgIHAigDDGQCl9Hvq3L/+Cq0kFAKC2tnaqpmkvc3OFbWcuVpIGV8qPcRPBL/nnfdDvK/ylU6QwEQDA+PHjg5Ik7YP+3X+PV1ZWvt82v7hcrrsAAObPn+9SFOU1ONrfeVgF7fV67xZbvgWEghY4KWYBHig/F4vFrt22bduzfX19UxljBhyOm1ysUhEhxAqFQtfPnj3b3dfXd4njWqCqauZUVsjtdtuLmIAQqu7o6PgpY4xRSg+Vl5ffCADw/PPP/zCXyzU53g6Ggz1RAWNMEd1GQEDghCloRVGe5yp4yfLlyzW/3/9HR+S5oTwZDK5E7wAACAQCn3Fs7CjwhblrTqWCrq2t9RJC9nJzzkBUPo/HcxMAQCwWu2AUdmfndm+Lt9nvhYIWEBA4ISRGCAGXy/Uc9Edw+6fb7X7Z8QpvDUdWlNLOhoaGRGtrK1YUZbXjNwXo31H45VNJ0NOnTw9JknTQMaEYsiy3T5482V9fXx+WZbmtiHiHnIwIIczv99/u8Xj+DP2LhL8VBC0gIHAigBFCoGnaw6XIaDjCQggxr9f7TQCAsrKyWdxbwnS5XB32NTwez/+cIgLDAACTJk2qopTa6rjAy/w5HiTpvhHU105ay2RZ3smj5YHb7f4d9G/C+dkpmoAEBATe47CjudkxM3IjUJI2aVmyLG8988wzPQgh0HXdDma/LR6Pf982J6iq+jx3szvZW6EJN2HMcUS2syilGxFCkEgkPuoMkgRDLAQSQpjP5/vt9OnT4wAAra2tWNO0R/kbwncEQQsICJwISAAAPp/v+zCyzRkD6hljzMLh8EcBACorK9OSJHUDgOVyuX5eXl7+fk6KFqW0d/bs2WVOs8NJrBviCp8BQBZjzLxe70dnzJjhpZR2wOCeKQOfK4qyLZlMtjhCsEqMMWx7ffj9/s8LghYQEDhhBB0Oh68aJGrboLZYTdOesTd4eDye78Lhbd0z6uvrx9lB83nqqMvAsSPxZJk4+CacZ3i5LV3XN1JKgSfEHcy0MZAv0e/3/2rBggURhyInAAN27Q6+CHqRIGgBAYETZgZIp9Nn2PbjkRA0IcRKp9NnAACaPHmyn1K6GwAsVVXXYYyhsbExTSnNAV8w1HX90ZO8m5AAACovL28ihBRsxR+PxxdEo9F5g3htmMC3fmua9mYqlTrfoZpt1zsMAJBKpabx6H9WOp2eWnSOgICAwHEBAgA499xzg7Is254OFgzvVvcbO/Kbz+e7ngfoZ8Fg8DoAgMsuu8yrKEqbg9DNRCIxBU5ewCQJAEDTtDvgcLjRVf3uz3RHkWnDgiOzjP/ksssu8zqJvvi6fr//Mp5Ady9PjXWyzTcCAgL/IsA89OazMLRHgwUApiRJh5qamsoBAM2cOVOjlG7hBLifR4SzM7SsAkdGE5fL9VeuSE9GwH5oaGhoIIT0AYCJEGKxWOwcv9//46I6GsD9ojVNe7mysrLZkX+RDEb8Ho/nZ9Bvn36Gny/IWUBA4MSpzWAw+EOnmoTBtzZ/0/5hOBxe5Ng2/Uv+sYIQApfL9YDjdwYhhFVUVFzivOcJeiOQuO35cbvslNIna2pqzuZmHHtnoe061xsMBv/f0qVLFUfZBiNcxBhDqqq+xNvilhNcHwEBgX9xEIAjMlcP5tVgybL89uWXX+4CALxo0SKqKMqbAGARQqx4PP4+m6ABADh5DRA0AJiKonScddZZqSEU6rFCBgAIBAJf5hNHHgBYPB5vkWXZ3kSTA+4653a7VzY2Nk4obouhlHldXV21JEl9GGMWiUQuFgQtICBwIoEAAFpaWnyyLO+D0nZoA2PMgsHgR+wfeb3ey2z1rCjKs45FQFuRf4HH9Sg4PUR0XV919dVXu48zSSPgaayi0ehCnlE8z+/3uCP1lYEQYqqq7kgmkx8nhMAIVPMR54RCoc9Cv726a9q0aafCfVBAQOBfTUXzzSb3ljBz2G51T9gkvGjRIipJ0nrod62zQqHQhZxsJTi8QeTfEEJM1/U3vV7vY9Bv681x08BTDpKmx+ENAAMAxOPxj9h2Z1v1e73eNzHGJidVw+fzLXW4zpUKADWogua2+oeh32PlIW5/FgHJBAQETigkrj4v5C5oTg8HgxBSSCaTk22l6FDPeYQQi8fjVzrI1nbdm8pd0fbPnTu3XpZlO41Ujivb5ydMmFDjUKAjUbFOxTzgl8wYQ+Fw+JuO/IiWc6LBGDO32/14Mpk8fZhFwKHuhevr66skScoghBjP4yjMGwICAifFzIFuuOEGTVGUbXA4eFAB+oMo/dQmNYd6thBCBUqpQQixN6MAcDvwjBkzym1bbTqdrqyvrx8ny3IPv3YeeFbscDi86IknnnCSnG0mkRwkTIo+6y8MIVBVVTXb5XI95ZhYBhYAuXfGG2VlZR8rMmdgu87838X3sO9zxIThdru/zJX4wfHjx8eFeUNAQOCkquhgMPgNrkLz0O9Wt2/cuHEhOJxg1lbPliRJ7Y2NjbMVRdmAMWbJZPI/7JyGN9xwg0Yp3cZd3M4HAEgkEhdIkmQTqGGrW1mWX/b5fJ+cNGlS1LE5ZDA7A1x11VWeRCJxgdfrfYBS6vQyGbimqqptkUjkqy0tLT6HupdHYpLgWWaAEAKMMencc88NTpw4cRyldAP0b2f/9UnOUi4gICBUNKDm5ua4LMtdwBfUnLEmnOqZK+sfAABMnjw5qarqq4QQFgqFPocQAsYY0XX9RQBgsVjsUzYxxmKxT9k7+RBCAx4jCCFGKe1wuVx/9/l834pGo5dHIpEP1NbWnltWVvaBaDT6sWAw+P88Hs+fFEXZ6YhXfUSoUFVVN8VisWsZY1Ix6TqJ94YbbtCam5vjU6ZMGV9dXX1WWVnZwmg0+ulgMPh1n8/3M5fLdZ+maU+qqrqRUnqATyyMEGIlk8nTR2kmERAQEDhmEAAAl8v1PU52a5YtW0a5+gSv1/sxO/0VpbRn6tSpCZt4L7jggrCmac/wIEpfwxiDy+X6MxyZWFVFCEE4HG7FGDNJkjKRSORFSZL2QpFrH8aYcRv2wL9trxE4MgyohRAyXS7XllQq9d3m5ub3zZo1q7qysrI5kUj8eyQS+Vw4HG71+Xy/8Hg897nd7idUVX2FUrpdkqRu+/pF1x6YNOx78/tZqqo+cYqS4AoICPyLAwMAOuOMM6KqqnYGAoEPFKnndcB35um6fpuD1AlA/xZvl8v1EMaYhUKha4LB4M1caf/GERNawhiDz+e7javmLel0+npd15fZ2behP59h3mEKMaB/cbHP8d2AfzX072TcJ0nSLoyx5STdUsRrTwCEEEYp7ZVluU1V1dd1XX/c4/H81u/3/yAcDl+XSCT+PZ1Oz4xGo60IIZNvZ58n1LOAgMApxbhx405rbW21F9COUM+EkFxNTU0tHF5kG1CUK1euVFwu1/9y8tsGPPKdIyY0AgBCCAE7Kwkh5EB1dfUHk8nkTFmWX3GQaqGUqrUPm2QlSbL/5mRZ3i3L8uuapv1D1/UVHo/nF5FI5Muqqm6C/oXJLdFo9PLKysrmhoaGpjPPPDNx9dVXuxljiBACDi+P/kr1J9VdD/3+3v8QrnUCAgKnGk6Wwq2trZKtnqHfRe6PgyySYYB+tzev13sPHLYLv7V69WrquDYCAHzDDTdoHo/naeCBiiKRyCc4cd9AKT3Af2/Ispz1er13eb3ezwcCgcWRSOSaQCBwaVlZ2cJkMjmnpqbmtKampuoFCxZElixZohFCwCZbSZIgEoncxMuxxeHaN9gbhO3NofJkBj/lk4hRXl4+Q6hnAQGBd4q5QwIACIVCV3BVa9gxn2HwyHQY+KYOr9f7K4QQk2X5UHNzc9xJ4vbfc889N6hp2mtwOHPJ9zHGUF1dnXK5XHfbZg9Jkt4MBoPXStKI3I4R9AfWR+Fw+E6+e3Crg5xtf217owoqmpQGsrEQQkxuprlFeG4ICAi8k1Q0amlpccuyvAu4C5uiKP8YwSKZBABowoQJjYQQRghhtbW1U4sIeoDsZs6cmVRVdStw27DL5VrBGMMIIYjH4wsURVllmz1kWd7h8/kWn3nmmR7HNWQH0WLbhOL3+2/n9vLN06ZNqxmh+sXQ780S5j7hTJblTS0tLW4o4RstICAgcMpU9LXXXqvouv4PTp5WPB6/2KFChzSRvO9976uQJKkbIcQSicS/DUKQBACgqampQVGUduCLkC6Xa9X48eNrAQCuvPJKNRAI/CeldA8cdslbFwgE/sOxycXejYg5OS+Dfvv35jlz5oyUnAfs4263+2HbtBGJRGYJ04aAgMA70cwBs2fPLrMD8Lvd7oe4691QcSwQAMDSpUsVWZbfAgAWDAaHyt0nAQDU1NRMo5R2AV8clGV5dyqVmmuf1NjYmHa5XHfbPtDcdLE6GAx+xN4pSAgBr9d7O3Dbt03yIyRn28Pk5/ZCZCgU+tIQ5RYQEBA4pSAAAKlU6kxKaRb6gx3dx/MR4iFe+e2cgP+A/uSqPx6G6CQAgHQ6fbYkSRk4nOXECIfDX7B3GCKEIBKJnKuq6mrb7IExZoqiPBUOh8+z3fdkWd7S1NTUMEJyHciXGAgEvmtPAB6P5w8nKcmAgICAwJghAQDE4/EWQojFTRB3OmzRpZS0hBACt9t9N/QH9P/TCBbZKCfp82RZtv2fTR7s6I5Fixbp9omtra1yOBy+wTZ72ERtp6KaPXt2BT91uO3dCAAIxhjcbvc3HQkInmptbVVB2J0FBATeLSQdiUQ+Z3tWuFyuXzmCEOFS5wcCgW9xc8NLjnNHMhl8mHtQGHA4tvOLjY2Ndc7zJk+enHS5XMsIIXYaqxzGuFfX9T9FIpGzihK/4lJvBxhjCAQCP7brpev6C+eff35gkHoJCAgIvDNJmpsYPm+TmcfjWcGVZrEpwCbaj/NFvV0XXnihx6FaYTglnUwmP85DiA6QNKV0fzwe/zBX49Rh9jhLUZSnHTE6GCGEeTyeFYlEYmpRmNEBk8bixYtdbrf7D7ZyVlX1haamJkHOAgIC716SjsViV9kBhDRNe3rSpElVDmIe8JEuKyubzXf85fnuw5ESHwUACIfDn3bkEiw4iPd73A4OwNNscSX8aUrpTnBkhiGEGG63+650Oj3OuVOwsbFxgsvlWm0TutvtflwoZwEBgfeEuSORSFxAKd3Ple3ueDx+sYMAKQBAQ0NDpSRJWR6O9BynaWEkJI0Qgmg0upiTdAF4zGce6/mxxsbGND93wNY8adKkqMfj+ak9gXByZ5IkZdxu9y11dXXVoVDoszxqH8MYM6/X+yvHbkdBzgICAu9+kp4wYUKjruv/tInO4/HcPn369JBtyli0aJEuy/JWAGA8n1+xKWREit3n833JQdID2VJkWW6Px+MfcUwMsm32SCQSZ2ia9qTD7GGnvupzbHzpi8Vi1zpihQhyFhAQeE+AAPT7O/v9/iW2XZpSujkUCl3GGEPc1e5J6HfPWzoGggbg/smxWOw7dixppzImhDC/3/+TpUuXKg71LjnMHv9BKd0FhxMRMG6aWVNXV+eM7Sy8NQQEBN5TwLZiTSaTH1QUZR0cTjf1TCwWO9vn8/2CE+Jfli9fTjiBjoYMka2kA4HAd+18iODIm8g3rbxYVVU1yVGugTyHEydOjLlcrtt4lL18MBi82eG2J/ycBQQE3rMY8IpYsGCB1+Px3CRJ0n6bqCVJagMAU1XVDUWudnb+PzwCwh4gaa/X+4MiJT3wb0ppTzAY/LzDvW5gwZLbs88o4dUhICAg8K9h8gDoXxwMBAK3SZLUBYc3kmR8Pt9/l5eXT1+2bBktjr3sIFNpkIMCgEoIgWAw+As7PrWDpAdyErpcrvtTqVQVHI5UVxx9T5g0BAQE/nXVNEIIGhoaKr1e7zdlWd5sL9ZhjBmldJ2u6z+Px+NXNDY2TmhpaXGXCpg/GCil4Pf770QI2QuGhlNRI4SY1+vdwHcUOhf/Sm1YERA4ZYNFQOBUwDZbmAAAixYt0u+///4F2Wz2o9lsdr5hGAHG2EAiV4zxLkrpFozxVozxHkVROnO5XI9hGFlurqCapvmy2awHIZQ0TTNtGEZZLperH+js/QH6DVmW/+nxeO5NJpMr3W5325NPPmmrbAEBQdACAkVEjbnCBYwxnH322bH169fP7u3tPSefz880TbPRNE2VsaM51FbUg30nSRJgjLcrivKKLMtPRKPRRzZs2LDeNE3R8gKCoAUERtEXbdOCaRMsxhimTJmS2rdvX302m601DKO6UCgkTdOM5HI52SZaQggoigIY4wzGeI8sy1slSXozEom8+YlPfGLzl770pT7Lspz3InDYPi0gIAhaQGCUZI1sZV2sjBFCwBgbUM72Z7aaLqGo7UU/ix8CAoKgBQSOA4rzArJhlK9zkc8awfkCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAicS6CRen52C3xdfi71D6nWinwkbxbXZcSgfOwV1Gc192CkaV84+x07CveA43A8dp98frzF7otoRHcf+d8JA3sETx/EmVBGw/dhJ9N3cjgQOZ1U5EXXAjvFUikzs+7Pj9Mzs7OOW416sRHnQO7AfDXcdCQ5nv4FB6nWyyBMd52f3zgFjTOIHGe2DxhjD6tWrKWMMNzc3u1taWsixloUQclzr9cQTT0jHub2wo83GfJS6dnNzs8oYI0XnjoqceZopyVn/1tZWefz48XKJuqDjUZfW1lY8TJuR4a7BE8eeKHFiJ73tvyghsHTpUmX+/PnRc845J3nuuecGGWPITsfluDc6hvvZDwQYY2T+/PnRYDCYrK2tLb/oootCjDFpkPqiYdrS+czwaMcsIWRgzJ555pmeMUz+A88EYwyMMam5uTl8/vnnJxcsWBBZvXo1LarXmNpxFOMMY4yhxLN7V5s4MABYH/rQh8oef/zxR/P5vObz+V7bt2/fRaZpDqdeEAAgxhj2er2/NwxjimmaqtvtfmrGjBlXPfTQQwUYXT45AgBWdXX1xPb29j8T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" alt="Kaleyedoskop">
+</header>
+<div class="progress-wrap"><div class="progress-bar" id="progress"></div></div>
+
+<!-- SCREEN 0: START -->
+<div class="screen active" id="screen-0">
+  <div class="start-hero">
+    <h1>Dein Augen-Selbsttest</h1>
+  </div>
+  <p class="intro-text">In wenigen Minuten siehst du, wie es deinen Augen im Bildschirmalltag gerade geht. Der Test umfasst fünf Bereiche, von deinem hormonellen Kontext bis zu konkreten Gewohnheiten. Es gibt kein Richtig oder Falsch. Jeder Bereich zeigt dir, wo du gerade stehst und wo Raum ist.</p>
+  <div class="area-chips">
+    <div class="chip">Hormone &amp; Auge</div>
+    <div class="chip">Augenfreundliche Ergonomie</div>
+    <div class="chip">Resilienz &amp; Stressregulation</div>
+    <div class="chip">Dein Tränenfilm</div>
+    <div class="chip">Sehbeschwerden &amp; Augenfunktion</div>
+  </div>
+  <div style="text-align:center">
+    <button class="btn-primary" onclick="goTo(1)">Selbsttest starten</button>
+  </div>
+  <p class="start-note">Diese Auswertung ist eine Orientierung und ersetzt keine augenärztliche oder augenoptische Untersuchung.</p>
+</div>
+
+<!-- SCREEN 1: B1 HORMONE & AUGE -->
+<div class="screen" id="screen-1">
+  <div class="area-label">Bereich 1 von 5</div>
+  <h1>Hormone &amp; Auge</h1>
+
+  <!-- H1 -->
+  <div class="q-block">
+    <div class="q-label">In welcher hormonellen Lebensphase befindest du dich gerade?</div>
+    <div class="opt-list" id="h1-opts">
+      <div class="opt-item" onclick="selectSingle('h1',0,this)"><input type="radio" name="h1"><span>Mein Zyklus ist regelmäßig und beschwerdearm</span></div>
+      <div class="opt-item" onclick="selectSingle('h1',1,this)"><input type="radio" name="h1"><span>Mein Zyklus ist unregelmäßig oder hat sich verändert</span></div>
+      <div class="opt-item" onclick="selectSingle('h1',2,this)"><input type="radio" name="h1"><span>Ich bin schwanger</span></div>
+      <div class="opt-item" onclick="selectSingle('h1',3,this)"><input type="radio" name="h1"><span>Ich stille</span></div>
+      <div class="opt-item" onclick="selectSingle('h1',4,this)"><input type="radio" name="h1"><span>Ich bin in der Perimenopause</span></div>
+      <div class="opt-item" onclick="selectSingle('h1',5,this)"><input type="radio" name="h1"><span>Ich bin in der Menopause / Postmenopause</span></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- H2 -->
+  <div class="q-block">
+    <div class="q-label">Gibt es bei dir eine der folgenden Diagnosen oder Situationen? (Mehrfachauswahl möglich)</div>
+    <div class="opt-list" id="h2-opts">
+      <div class="opt-item" onclick="toggleH2(0,this)"><input type="checkbox"><span>PCOS</span></div>
+      <div class="opt-item" onclick="toggleH2(1,this)"><input type="checkbox"><span>Schilddrüsenerkrankung</span></div>
+      <div class="opt-item" onclick="toggleH2(2,this)"><input type="checkbox"><span>Endometriose</span></div>
+      <div class="opt-item" onclick="toggleH2(3,this)"><input type="checkbox"><span>Autoimmunerkrankung (z.B. Sjögren-Syndrom, Lupus, rheumatoide Arthritis)</span></div>
+      <div class="opt-item" onclick="toggleH2(4,this)"><input type="checkbox"><span>Hormonell wirksame Mittel (Pille, Hormonersatztherapie, Kinderwunschbehandlung)</span></div>
+      <div class="opt-item" onclick="toggleH2(5,this)"><input type="checkbox"><span>Medikamente, die Schleimhäute austrocknen können (z.B. gegen Allergien, Bluthochdruck, zur Unterstützung der psychischen Gesundheit)</span></div>
+      <div class="opt-item" onclick="toggleH2(6,this)"><input type="checkbox"><span>Nichts davon</span></div>
+    </div>
+    <!-- H2a conditional -->
+    <div class="cond-block" id="h2a-block">
+      <div class="cond-label">Kurze Folgefrage zu deinem Mittel</div>
+      <div class="q-label" style="margin-bottom:10px">Um welche Art handelt es sich?</div>
+      <div class="opt-list" id="h2a-opts">
+        <div class="opt-item" onclick="toggleH2a(0,this)"><input type="checkbox"><span>Kombinierte Pille (Östrogen + Gestagen)</span></div>
+        <div class="opt-item" onclick="toggleH2a(1,this)"><input type="checkbox"><span>Rein gestagenhaltige Verhütung (Minipille, Spirale, Implantat)</span></div>
+        <div class="opt-item" onclick="toggleH2a(2,this)"><input type="checkbox"><span>Hormonersatztherapie (HRT)</span></div>
+        <div class="opt-item" onclick="toggleH2a(3,this)"><input type="checkbox"><span>Kinderwunschbehandlung / Hormonstimulation</span></div>
+        <div class="opt-item" onclick="toggleH2a(4,this)"><input type="checkbox"><span>Ich bin mir nicht sicher</span></div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- H3 -->
+  <div class="q-block">
+    <div class="q-label">Bemerkst du neben deinen Augen auch Trockenheitsgefühl – z.B. im Mund, an der Haut oder an den Schleimhäuten?</div>
+    <div class="opt-list" id="h3-opts">
+      <div class="opt-item" onclick="selectSingle('h3',0,this)"><input type="radio" name="h3"><span>Nein, eigentlich nicht</span></div>
+      <div class="opt-item" onclick="selectSingle('h3',1,this)"><input type="radio" name="h3"><span>Manchmal, mir ist es aufgefallen</span></div>
+      <div class="opt-item" onclick="selectSingle('h3',2,this)"><input type="radio" name="h3"><span>Ja, deutlich und regelmäßig</span></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- H4 -->
+  <div class="q-block">
+    <div class="q-label">Bemerkst du, dass deine Augen zu bestimmten Zeiten im Zyklus empfindlicher oder trockener sind?</div>
+    <div class="opt-list" id="h4-opts">
+      <div class="opt-item" onclick="selectSingle('h4',0,this)"><input type="radio" name="h4"><span>Nein, das habe ich nicht bemerkt</span></div>
+      <div class="opt-item" onclick="selectSingle('h4',1,this)"><input type="radio" name="h4"><span>Manchmal, aber ich bin nicht sicher</span></div>
+      <div class="opt-item" onclick="selectSingle('h4',2,this)"><input type="radio" name="h4"><span>Ja, das fällt mir auf</span></div>
+    </div>
+  </div>
+  <div class="error-msg" id="err-1">Bitte beantworte alle Fragen, bevor du weiter gehst.</div>
+</div>
+
+<!-- SCREEN 2: B2 ERGONOMIE -->
+<div class="screen" id="screen-2">
+  <div class="area-label">Bereich 2 von 5</div>
+  <h1>Augenfreundliche Ergonomie</h1>
+  <p class="intro-text">Dein Arbeitsplatz schickt deinen Augen den ganzen Tag lang Signale. Viele davon sind leiser Stress. Hier schaust du, welche Stellschrauben bei dir gerade ungünstig eingestellt sind.</p>
+
+  <div class="q-block">
+    <div class="q-label">E1 – Wie weit ist dein Bildschirm von deinen Augen entfernt?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e1',0,this)"><input type="radio" name="e1"><span>Etwa eine Armlänge oder weiter</span></div>
+      <div class="opt-item" onclick="selectSingle('e1',1,this)"><input type="radio" name="e1"><span>Deutlich näher als eine Armlänge</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E2 – Wo ist die Oberkante deines Bildschirms im Verhältnis zu deinen Augen?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e2',0,this)"><input type="radio" name="e2"><span>Leicht darunter – ich blicke leicht abwärts</span></div>
+      <div class="opt-item" onclick="selectSingle('e2',1,this)"><input type="radio" name="e2"><span>Ungefähr auf Augenhöhe</span></div>
+      <div class="opt-item" onclick="selectSingle('e2',2,this)"><input type="radio" name="e2"><span>Über Augenhöhe – ich blicke nach oben</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E3 – Spiegeln sich Lichtquellen auf deinem Bildschirm oder blendet dich Licht direkt?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e3',0,this)"><input type="radio" name="e3"><span>Nein</span></div>
+      <div class="opt-item" onclick="selectSingle('e3',1,this)"><input type="radio" name="e3"><span>Ja</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E4 – Machst du bei längerer Bildschirmarbeit regelmäßig Pausen mit Fernblick?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e4',0,this)"><input type="radio" name="e4"><span>Ja, regelmäßig</span></div>
+      <div class="opt-item" onclick="selectSingle('e4',1,this)"><input type="radio" name="e4"><span>Manchmal / selten</span></div>
+      <div class="opt-item" onclick="selectSingle('e4',2,this)"><input type="radio" name="e4"><span>Nein, so gut wie nie</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E5 – Wie viele Stunden bist du an einem typischen Arbeitstag am Bildschirm?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e5',0,this)"><input type="radio" name="e5"><span>Bis zu 6 Stunden</span></div>
+      <div class="opt-item" onclick="selectSingle('e5',1,this)"><input type="radio" name="e5"><span>Mehr als 6 Stunden</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E6 – Wie viel Zeit verbringst du zusätzlich in der Freizeit am Bildschirm?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e6',0,this)"><input type="radio" name="e6"><span>Bis zu 3 Stunden</span></div>
+      <div class="opt-item" onclick="selectSingle('e6',1,this)"><input type="radio" name="e6"><span>Mehr als 3 Stunden</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E7 – Wie sitzt du typischerweise bei der Bildschirmarbeit?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e7',0,this)"><input type="radio" name="e7"><span>Aufrecht und frontal zum Bildschirm</span></div>
+      <div class="opt-item" onclick="selectSingle('e7',1,this)"><input type="radio" name="e7"><span>Vorgebeugt oder verdreht</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E8 – Falls du eine Sehkorrektion brauchst: Ist deine Brille oder Kontaktlinse für Bildschirmarbeit geeignet?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e8',0,this)"><input type="radio" name="e8"><span>Ich brauche keine Sehkorrektion</span></div>
+      <div class="opt-item" onclick="selectSingle('e8',1,this)"><input type="radio" name="e8"><span>Ich habe eine bildschirmoptimierte Korrektion</span></div>
+      <div class="opt-item" onclick="selectSingle('e8',2,this)"><input type="radio" name="e8"><span>Ich trage meine Alltags-Brille oder -Linse am Bildschirm</span></div>
+      <div class="opt-item" onclick="selectSingle('e8',3,this)"><input type="radio" name="e8"><span>Ich bin mir nicht sicher, ob meine Korrektion passt</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E9 – Wechselst du häufig zwischen Bildschirmen in unterschiedlichen Abständen?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e9',0,this)"><input type="radio" name="e9"><span>Nein</span></div>
+      <div class="opt-item" onclick="selectSingle('e9',1,this)"><input type="radio" name="e9"><span>Ja, häufiger Wechsel in unterschiedliche Abstände</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E10 – Achtest du bei der Bildschirmarbeit bewusst darauf, vollständig zu blinzeln?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e10',0,this)"><input type="radio" name="e10"><span>Ja, ich achte darauf</span></div>
+      <div class="opt-item" onclick="selectSingle('e10',1,this)"><input type="radio" name="e10"><span>Nein, daran habe ich noch nicht gedacht</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E11 – Hast du an deinem Arbeitsplatz ausreichend Tageslicht und eine angenehme Lichtumgebung?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e11',0,this)"><input type="radio" name="e11"><span>Ja, die Lichtumgebung ist gut</span></div>
+      <div class="opt-item" onclick="selectSingle('e11',1,this)"><input type="radio" name="e11"><span>Nein, dauerhaft eher schlecht</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E12 – Ist dein Bildschirm in der Helligkeit so eingestellt, dass er ungefähr zur Helligkeit deines Raumes passt?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e12',0,this)"><input type="radio" name="e12"><span>Ja, sie ist angepasst</span></div>
+      <div class="opt-item" onclick="selectSingle('e12',1,this)"><input type="radio" name="e12"><span>Nein, auffälliger Unterschied</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">E13 – Wenn du Smartphone oder Tablet nutzt: Hältst du das Gerät etwa auf Augenhöhe, statt den Kopf nach unten zu beugen?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('e13',0,this)"><input type="radio" name="e13"><span>Ich nutze kein Smartphone / Tablet</span></div>
+      <div class="opt-item" onclick="selectSingle('e13',1,this)"><input type="radio" name="e13"><span>Ja, ich halte es auf Augenhöhe</span></div>
+      <div class="opt-item" onclick="selectSingle('e13',2,this)"><input type="radio" name="e13"><span>Nein, ich beuge den Kopf nach unten</span></div>
+    </div>
+  </div>
+  <div class="error-msg" id="err-2">Bitte beantworte alle Fragen, bevor du weiter gehst.</div>
+</div>
+
+<!-- SCREEN 3: B3 RESILIENZ -->
+<div class="screen" id="screen-3">
+  <div class="area-label">Bereich 3 von 5</div>
+  <h1>Resilienz &amp; Stressregulation</h1>
+  <p class="intro-text">Anspannung wirkt über dein Nervensystem direkt auf Tränenfilm und Lidschlag. Hier geht es nicht darum, wie gestresst du bist. Sondern wie du gegensteuern kannst.</p>
+
+  <div class="q-hint">Bitte antworte so, wie es für dich im Alltag zutrifft.</div>
+
+  <div class="q-block">
+    <div class="q-label">R1 – Wenn ich angespannt bin, nutze ich bewusst eine Methode, um mich zu beruhigen (Atmung, somatische Übung, kurze Bewegung).</div>
+    <div class="scale-grid" id="r1-scale">
+      <div class="scale-cell" onclick="selectScale('r1',0,this)"><input type="radio" name="r1"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('r1',1,this)"><input type="radio" name="r1"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('r1',2,this)"><input type="radio" name="r1"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('r1',3,this)"><input type="radio" name="r1"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">R2 – Ich nehme mir bewusst Zeit für Entspannung oder Körperwahrnehmung (Yoga, Meditation, somatische Übungen).</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('r2',0,this)"><input type="radio" name="r2"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('r2',1,this)"><input type="radio" name="r2"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('r2',2,this)"><input type="radio" name="r2"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('r2',3,this)"><input type="radio" name="r2"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">R3 – Ich bemerke Anspannung in meinem Körper früh genug, um gegenzusteuern.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('r3',0,this)"><input type="radio" name="r3"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('r3',1,this)"><input type="radio" name="r3"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('r3',2,this)"><input type="radio" name="r3"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('r3',3,this)"><input type="radio" name="r3"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">R4 – In angespannten Arbeitsphasen halte ich bewusst inne, statt verkrampft weiterzuarbeiten.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('r4',0,this)"><input type="radio" name="r4"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('r4',1,this)"><input type="radio" name="r4"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('r4',2,this)"><input type="radio" name="r4"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('r4',3,this)"><input type="radio" name="r4"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">R5 – Ich sorge aktiv für Ausgleich (Bewegung, Pausen, Erholung), auch wenn viel zu tun ist.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('r5',0,this)"><input type="radio" name="r5"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('r5',1,this)"><input type="radio" name="r5"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('r5',2,this)"><input type="radio" name="r5"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('r5',3,this)"><input type="radio" name="r5"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">R6 – Nach intensiver Bildschirmarbeit gelingt es mir, bewusst abzuschalten und meinen Augen Erholung zu gönnen.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('r6',0,this)"><input type="radio" name="r6"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('r6',1,this)"><input type="radio" name="r6"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('r6',2,this)"><input type="radio" name="r6"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('r6',3,this)"><input type="radio" name="r6"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">R7 – Nach einem anstrengenden Bildschirmtag komme ich gut zur Ruhe – auch was die Anspannung in Augen und Gesicht angeht.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('r7',0,this)"><input type="radio" name="r7"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('r7',1,this)"><input type="radio" name="r7"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('r7',2,this)"><input type="radio" name="r7"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('r7',3,this)"><input type="radio" name="r7"><span>immer</span></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+  <div class="q-hint">Zum Schluss vier Fragen zu deinem allgemeinen Befinden. Sie helfen einzuordnen, fließen aber nicht in deinen Bereichswert ein.</div>
+
+  <div class="q-block">
+    <div class="q-label">SF1 – Wie häufig hattest du in den letzten Wochen das Gefühl, dass dir alles über den Kopf wächst?</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('sf1',0,this)"><input type="radio" name="sf1"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('sf1',1,this)"><input type="radio" name="sf1"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('sf1',2,this)"><input type="radio" name="sf1"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('sf1',3,this)"><input type="radio" name="sf1"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">SF2 – Wie häufig hattest du das Gefühl, wichtige Dinge nicht unter Kontrolle zu haben?</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('sf2',0,this)"><input type="radio" name="sf2"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('sf2',1,this)"><input type="radio" name="sf2"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('sf2',2,this)"><input type="radio" name="sf2"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('sf2',3,this)"><input type="radio" name="sf2"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">SF3 – Wie häufig fühltest du dich nervös oder angespannt, ohne richtig abschalten zu können?</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('sf3',0,this)"><input type="radio" name="sf3"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('sf3',1,this)"><input type="radio" name="sf3"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('sf3',2,this)"><input type="radio" name="sf3"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('sf3',3,this)"><input type="radio" name="sf3"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">SF4 – Wie häufig schläfst du nachts so gut, dass du dich morgens erholt fühlst?</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('sf4',0,this)"><input type="radio" name="sf4"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('sf4',1,this)"><input type="radio" name="sf4"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('sf4',2,this)"><input type="radio" name="sf4"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('sf4',3,this)"><input type="radio" name="sf4"><span>immer</span></div>
+    </div>
+  </div>
+  <div class="error-msg" id="err-3">Bitte beantworte alle Fragen, bevor du weiter gehst.</div>
+</div>
+
+<!-- SCREEN 4: B4 TRÄNENFILM -->
+<div class="screen" id="screen-4">
+  <div class="area-label">Bereich 4 von 5</div>
+  <h1>Dein Tränenfilm</h1>
+  <p class="intro-text">Dein Tränenfilm ist dünner als eine Kontaktlinse. Er schützt deine Augenoberfläche bei allem, was du tust. In diesem Block schaust du, wie gut er gerade versorgt wird und was deine Augen dir darüber sagen.</p>
+
+  <div class="q-hint">Wie häufig treffen die folgenden Aussagen für dich zu?</div>
+
+  <div class="q-block">
+    <div class="q-label">T1 – Meine Augen fühlen sich trocken an.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('t1',0,this)"><input type="radio" name="t1"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('t1',1,this)"><input type="radio" name="t1"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('t1',2,this)"><input type="radio" name="t1"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('t1',3,this)"><input type="radio" name="t1"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">T2 – Meine Augen brennen oder fühlen sich gereizt an.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('t2',0,this)"><input type="radio" name="t2"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('t2',1,this)"><input type="radio" name="t2"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('t2',2,this)"><input type="radio" name="t2"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('t2',3,this)"><input type="radio" name="t2"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">T3 – Ich habe das Gefühl, etwas im Auge zu haben (wie Sand oder ein Fremdkörper).</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('t3',0,this)"><input type="radio" name="t3"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('t3',1,this)"><input type="radio" name="t3"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('t3',2,this)"><input type="radio" name="t3"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('t3',3,this)"><input type="radio" name="t3"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">T4 – Mein Sehen wird zwischendurch verschwommen und bessert sich kurz, wenn ich blinzle.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('t4',0,this)"><input type="radio" name="t4"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('t4',1,this)"><input type="radio" name="t4"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('t4',2,this)"><input type="radio" name="t4"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('t4',3,this)"><input type="radio" name="t4"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">T5 – Ich reagiere empfindlich auf Licht.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('t5',0,this)"><input type="radio" name="t5"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('t5',1,this)"><input type="radio" name="t5"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('t5',2,this)"><input type="radio" name="t5"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('t5',3,this)"><input type="radio" name="t5"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">T6 – Meine Augen tränen, ohne dass ich weine.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('t6',0,this)"><input type="radio" name="t6"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('t6',1,this)"><input type="radio" name="t6"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('t6',2,this)"><input type="radio" name="t6"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('t6',3,this)"><input type="radio" name="t6"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">T7 – Meine Augen sind gerötet.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('t7',0,this)"><input type="radio" name="t7"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('t7',1,this)"><input type="radio" name="t7"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('t7',2,this)"><input type="radio" name="t7"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('t7',3,this)"><input type="radio" name="t7"><span>immer</span></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+  <div class="q-hint">Wie häufig tust du die folgenden Dinge? (Diese Fragen drehen sich um schützende Gewohnheiten.)</div>
+
+  <div class="q-block">
+    <div class="q-label">TV1 – Ich achte gezielt auf die Versorgung meines Tränenfilms (Omega-3-reiche Ernährung oder Nahrungsergänzung mit Omega-3 und GLA).</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('tv1',0,this)"><input type="radio" name="tv1"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('tv1',1,this)"><input type="radio" name="tv1"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('tv1',2,this)"><input type="radio" name="tv1"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('tv1',3,this)"><input type="radio" name="tv1"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">TV2 – Ich trinke über den Tag verteilt ausreichend.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('tv2',0,this)"><input type="radio" name="tv2"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('tv2',1,this)"><input type="radio" name="tv2"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('tv2',2,this)"><input type="radio" name="tv2"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('tv2',3,this)"><input type="radio" name="tv2"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">TV3 – Ich pflege meinen Lidrand aktiv (z.B. warme Kompressen, Lidreinigung, gründliche Make-up-Entfernung am Lidrand).</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('tv3',0,this)"><input type="radio" name="tv3"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('tv3',1,this)"><input type="radio" name="tv3"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('tv3',2,this)"><input type="radio" name="tv3"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('tv3',3,this)"><input type="radio" name="tv3"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">TV4 – Ich achte darauf, dass mein Arbeitsplatz nicht zu trocken ist (kein direkter Luftzug, ggf. Luftbefeuchter).</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('tv4',0,this)"><input type="radio" name="tv4"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('tv4',1,this)"><input type="radio" name="tv4"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('tv4',2,this)"><input type="radio" name="tv4"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('tv4',3,this)"><input type="radio" name="tv4"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">TV5 – Ich unterstütze meinen Tränenfilm aktiv mit Benetzungstropfen oder Augengel.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('tv5',0,this)"><input type="radio" name="tv5"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('tv5',1,this)"><input type="radio" name="tv5"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('tv5',2,this)"><input type="radio" name="tv5"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('tv5',3,this)"><input type="radio" name="tv5"><span>immer</span></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+  <div class="q-hint">Diese Fragen helfen einzuordnen und fließen nicht in deinen Bereichsscore ein.</div>
+
+  <div class="q-block">
+    <div class="q-label">BL1 – Meine Augen fühlen sich morgens nach dem Aufwachen besonders unangenehm an (verklebt, gereizt, schwer zu öffnen).</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('bl1',0,this)"><input type="radio" name="bl1"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('bl1',1,this)"><input type="radio" name="bl1"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('bl1',2,this)"><input type="radio" name="bl1"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('bl1',3,this)"><input type="radio" name="bl1"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">BL2 – Meine Lidränder sind häufiger gerötet, gereizt oder entzündet.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('bl2',0,this)"><input type="radio" name="bl2"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('bl2',1,this)"><input type="radio" name="bl2"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('bl2',2,this)"><input type="radio" name="bl2"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('bl2',3,this)"><input type="radio" name="bl2"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">BL3 – Meine Augen oder Lidränder jucken häufig.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('bl3',0,this)"><input type="radio" name="bl3"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('bl3',1,this)"><input type="radio" name="bl3"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('bl3',2,this)"><input type="radio" name="bl3"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('bl3',3,this)"><input type="radio" name="bl3"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">BL4 – Ich verwende Eyeliner oder Make-up direkt an der inneren Lidkante (Tightlining) oder direkt am Wimpernansatz.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('bl4',0,this)"><input type="radio" name="bl4"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('bl4',1,this)"><input type="radio" name="bl4"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('bl4',2,this)"><input type="radio" name="bl4"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('bl4',3,this)"><input type="radio" name="bl4"><span>immer</span></div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <div class="q-block">
+    <div class="q-label">KL1 – Trägst du Kontaktlinsen?</div>
+    <div class="opt-list">
+      <div class="opt-item" onclick="selectSingle('kl1',0,this)"><input type="radio" name="kl1"><span>Nein, ich trage keine Kontaktlinsen</span></div>
+      <div class="opt-item" onclick="selectSingle('kl1',1,this)"><input type="radio" name="kl1"><span>Ja, Tageslinsen (ohne Pflegemittel)</span></div>
+      <div class="opt-item" onclick="selectSingle('kl1',2,this)"><input type="radio" name="kl1"><span>Ja, Monats- oder Wochenlinsen mit Pflegemittel</span></div>
+      <div class="opt-item" onclick="selectSingle('kl1',3,this)"><input type="radio" name="kl1"><span>Ja, formstabile Linsen (harte Linsen)</span></div>
+    </div>
+  </div>
+  <div class="error-msg" id="err-4">Bitte beantworte alle Fragen, bevor du weiter gehst.</div>
+</div>
+
+<!-- SCREEN 5: B5 SEHBESCHWERDEN -->
+<div class="screen" id="screen-5">
+  <div class="area-label">Bereich 5 von 5</div>
+  <h1>Sehbeschwerden &amp; Augenfunktion</h1>
+  <p class="intro-text">Hier geht es um die Anstrengung, die entsteht, wenn deine Augen über Stunden auf die Nähe scharf stellen müssen. Und um das, was dein Körper dabei trägt: Nacken, Schultern, Kopf.</p>
+
+  <div class="q-block">
+    <div class="q-label">V1 – Meine Augen fühlen sich nach längerer Bildschirmarbeit angestrengt oder müde an.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v1',0,this)"><input type="radio" name="v1"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v1',1,this)"><input type="radio" name="v1"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v1',2,this)"><input type="radio" name="v1"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v1',3,this)"><input type="radio" name="v1"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V2 – Mein Sehen wird bei längerer Naharbeit zunehmend unscharf und bessert sich, wenn ich eine Pause mache oder in die Ferne schaue.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v2',0,this)"><input type="radio" name="v2"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v2',1,this)"><input type="radio" name="v2"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v2',2,this)"><input type="radio" name="v2"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v2',3,this)"><input type="radio" name="v2"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V3 – Wenn ich vom Bildschirm in die Ferne blicke (oder umgekehrt), dauert es einen Moment, bis das Bild scharf wird.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v3',0,this)"><input type="radio" name="v3"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v3',1,this)"><input type="radio" name="v3"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v3',2,this)"><input type="radio" name="v3"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v3',3,this)"><input type="radio" name="v3"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V4 – Bei längerem Lesen am Bildschirm verschwimmen oder verdoppeln sich Wörter, oder sie scheinen zu wandern.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v4',0,this)"><input type="radio" name="v4"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v4',1,this)"><input type="radio" name="v4"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v4',2,this)"><input type="radio" name="v4"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v4',3,this)"><input type="radio" name="v4"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V5 – Bei oder nach längerer Bildschirmarbeit bekomme ich Kopfschmerzen, besonders im Stirn- oder Schläfenbereich.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v5',0,this)"><input type="radio" name="v5"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v5',1,this)"><input type="radio" name="v5"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v5',2,this)"><input type="radio" name="v5"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v5',3,this)"><input type="radio" name="v5"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V6 – Beim Lesen am Bildschirm verliere ich die Zeile oder kann mich schlechter konzentrieren.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v6',0,this)"><input type="radio" name="v6"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v6',1,this)"><input type="radio" name="v6"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v6',2,this)"><input type="radio" name="v6"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v6',3,this)"><input type="radio" name="v6"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V7 – Nach längerer Bildschirmarbeit sehe ich in die Ferne vorübergehend unscharf, bis es sich wieder normalisiert.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v7',0,this)"><input type="radio" name="v7"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v7',1,this)"><input type="radio" name="v7"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v7',2,this)"><input type="radio" name="v7"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v7',3,this)"><input type="radio" name="v7"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V8 – Ich habe Schmerzen in oder um meine Augen bei oder nach längerer Bildschirmarbeit.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v8',0,this)"><input type="radio" name="v8"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v8',1,this)"><input type="radio" name="v8"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v8',2,this)"><input type="radio" name="v8"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v8',3,this)"><input type="radio" name="v8"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V9 – Nach längerer Bildschirmarbeit sehe ich beim Blick in die Ferne vorübergehend doppelt.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v9',0,this)"><input type="radio" name="v9"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v9',1,this)"><input type="radio" name="v9"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v9',2,this)"><input type="radio" name="v9"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v9',3,this)"><input type="radio" name="v9"><span>immer</span></div>
+    </div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">V10 – Bei oder nach längerer Bildschirmarbeit habe ich Verspannungen oder Schmerzen im Nacken-, Schulter- oder Rückenbereich.</div>
+    <div class="scale-grid">
+      <div class="scale-cell" onclick="selectScale('v10',0,this)"><input type="radio" name="v10"><span>nie</span></div>
+      <div class="scale-cell" onclick="selectScale('v10',1,this)"><input type="radio" name="v10"><span>manchmal</span></div>
+      <div class="scale-cell" onclick="selectScale('v10',2,this)"><input type="radio" name="v10"><span>oft</span></div>
+      <div class="scale-cell" onclick="selectScale('v10',3,this)"><input type="radio" name="v10"><span>immer</span></div>
+    </div>
+  </div>
+  <div class="error-msg" id="err-5">Bitte beantworte alle Fragen, bevor du weiter gehst.</div>
+</div>
+
+<!-- SCREEN 6: RESULTS -->
+<div class="screen" id="screen-6">
+  <div class="results-banner">
+    <h1>Deine Auswertung</h1>
+    <p>Hier siehst du deine Ergebnisse auf einen Blick. Jeder Bereich steht für sich.</p>
+  </div>
+  <div id="results-content"></div>
+  <div class="results-outro">
+    <p>Diese Ergebnisse sind dein Ausgangspunkt. Kein Urteil, keine Diagnose. Im Kurs nimmst du jeden Bereich Schritt für Schritt in den Blick. Du fängst dort an, wo du gerade stehst.</p>
+    <button class="btn-large" onclick="window.scrollTo(0,0)">Jetzt mit ergoEYE starten</button>
+  </div>
+  <p class="disclaimer-txt">Diese Auswertung ist eine Orientierung und ersetzt keine augenärztliche oder augenoptische Untersuchung.</p>
+</div>
+
+<!-- NAV FOOTER -->
+<div class="nav-footer" id="nav-footer">
+  <button class="btn-back" id="btn-back" onclick="goBack()" style="visibility:hidden">Zurück</button>
+  <span class="nav-info" id="nav-info"></span>
+  <button class="btn-primary" id="btn-next" onclick="goNext()">Weiter</button>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const S = {
+  screen: 0,
+  h1: null, h2: [], h2a: [],
+  h3: null, h4: null,
+  e1:null,e2:null,e3:null,e4:null,e5:null,e6:null,e7:null,
+  e8:null,e9:null,e10:null,e11:null,e12:null,e13:null,
+  r1:null,r2:null,r3:null,r4:null,r5:null,r6:null,r7:null,
+  sf1:null,sf2:null,sf3:null,sf4:null,
+  t1:null,t2:null,t3:null,t4:null,t5:null,t6:null,t7:null,
+  tv1:null,tv2:null,tv3:null,tv4:null,tv5:null,
+  bl1:null,bl2:null,bl3:null,bl4:null,
+  kl1:null,
+  v1:null,v2:null,v3:null,v4:null,v5:null,
+  v6:null,v7:null,v8:null,v9:null,v10:null
+};
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function selectSingle(key, val, el) {
+  S[key] = val;
+  const parent = el.closest('.opt-list') || el.closest('.scale-grid') || el.parentElement;
+  parent.querySelectorAll('.opt-item,.scale-cell').forEach(i => i.classList.remove('sel'));
+  el.classList.add('sel');
+  el.querySelector('input').checked = true;
+}
+
+function selectScale(key, val, el) {
+  selectSingle(key, val, el);
+}
+
+function toggleH2(idx, el) {
+  const opts = document.querySelectorAll('#h2-opts .opt-item');
+  if (idx === 6) {
+    S.h2 = [6];
+    opts.forEach((o,i) => { o.classList.toggle('sel', i===6); o.querySelector('input').checked = i===6; });
+  } else {
+    S.h2 = S.h2.filter(i => i !== 6);
+    if (S.h2.includes(idx)) { S.h2 = S.h2.filter(i => i !== idx); }
+    else { S.h2.push(idx); }
+    opts.forEach((o,i) => { o.classList.toggle('sel', S.h2.includes(i)); o.querySelector('input').checked = S.h2.includes(i); });
+  }
+  // H2a visibility
+  const show = S.h2.includes(4);
+  document.getElementById('h2a-block').classList.toggle('show', show);
+  if (!show) { S.h2a = []; document.querySelectorAll('#h2a-opts .opt-item').forEach(o => { o.classList.remove('sel'); o.querySelector('input').checked = false; }); }
+}
+
+function toggleH2a(idx, el) {
+  if (S.h2a.includes(idx)) { S.h2a = S.h2a.filter(i => i !== idx); }
+  else { S.h2a.push(idx); }
+  const opts = document.querySelectorAll('#h2a-opts .opt-item');
+  opts.forEach((o,i) => { o.classList.toggle('sel', S.h2a.includes(i)); o.querySelector('input').checked = S.h2a.includes(i); });
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function goTo(n) {
+  document.getElementById('screen-' + S.screen).classList.remove('active');
+  S.screen = n;
+  document.getElementById('screen-' + n).classList.add('active');
+  window.scrollTo(0, 0);
+  updateNav();
+  if (n === 6) { renderResults(); }
+}
+
+function goNext() {
+  const err = validate(S.screen);
+  if (err) {
+    const el = document.getElementById('err-' + S.screen);
+    if (el) { el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 3000); }
+    return;
+  }
+  if (S.screen < 6) goTo(S.screen + 1);
+}
+
+function goBack() {
+  if (S.screen > 0) goTo(S.screen - 1);
+}
+
+function updateNav() {
+  const n = S.screen;
+  const footer = document.getElementById('nav-footer');
+  const back = document.getElementById('btn-back');
+  const next = document.getElementById('btn-next');
+  const info = document.getElementById('nav-info');
+  const prog = document.getElementById('progress');
+
+  if (n === 0) {
+    footer.style.display = 'none';
+  } else if (n === 6) {
+    footer.style.display = 'none';
+  } else {
+    footer.style.display = 'flex';
+    back.style.visibility = n > 1 ? 'visible' : 'hidden';
+    next.textContent = n === 5 ? 'Auswertung anzeigen' : 'Weiter';
+    info.textContent = 'Bereich ' + n + ' von 5';
+    prog.style.width = ((n / 5) * 100) + '%';
+  }
+}
+
+function goTo(n) {
+  document.getElementById('screen-' + S.screen).classList.remove('active');
+  S.screen = n;
+  document.getElementById('screen-' + n).classList.add('active');
+  window.scrollTo(0, 0);
+  updateNav();
+  if (n === 6) { renderResults(); }
+}
+
+// ============================================================
+// VALIDATION
+// ============================================================
+function validate(n) {
+  if (n === 1) {
+    if (S.h1 === null) return true;
+    if (S.h2.length === 0) return true;
+    if (S.h2.includes(4) && S.h2a.length === 0) return true;
+    if (S.h3 === null) return true;
+    if (S.h4 === null) return true;
+  }
+  if (n === 2) {
+    const keys = ['e1','e2','e3','e4','e5','e6','e7','e8','e9','e10','e11','e12','e13'];
+    return keys.some(k => S[k] === null);
+  }
+  if (n === 3) {
+    const keys = ['r1','r2','r3','r4','r5','r6','r7','sf1','sf2','sf3','sf4'];
+    return keys.some(k => S[k] === null);
+  }
+  if (n === 4) {
+    const keys = ['t1','t2','t3','t4','t5','t6','t7','tv1','tv2','tv3','tv4','tv5','bl1','bl2','bl3','bl4','kl1'];
+    return keys.some(k => S[k] === null);
+  }
+  if (n === 5) {
+    const keys = ['v1','v2','v3','v4','v5','v6','v7','v8','v9','v10'];
+    return keys.some(k => S[k] === null);
+  }
+  return false;
+}
+
+// ============================================================
+// SCORING
+// ============================================================
+function compute() {
+  const nat = k => S[k] === null ? 0 : S[k];
+  const rev = k => S[k] === null ? 0 : 3 - S[k];
+
+  // B2 counter
+  const e2ug = S.e2 === 2 ? 1 : 0;
+  const e4ug = (S.e4 === 1 || S.e4 === 2) ? 1 : 0;
+  const e8ug = (S.e8 === 2 || S.e8 === 3) ? 1 : 0;
+  const e13ug = S.e13 === 2 ? 1 : 0;
+  const b2Score = [
+    S.e1===1?1:0, e2ug, S.e3===1?1:0, e4ug,
+    S.e5===1?1:0, S.e6===1?1:0, S.e7===1?1:0, e8ug,
+    S.e9===1?1:0, S.e10===1?1:0, S.e11===1?1:0,
+    S.e12===1?1:0, e13ug
+  ].reduce((a,b)=>a+b,0);
+
+  // B2 triggered hints
+  const b2Hints = [];
+  if(S.e1===1) b2Hints.push('Vergröße deinen Bildschirmabstand auf etwa eine Armlänge.');
+  if(e2ug)    b2Hints.push('Senke deinen Bildschirm, sodass du leicht nach unten blickst.');
+  if(S.e3===1) b2Hints.push('Reduziere Spiegelungen und Blendung an deinem Platz.');
+  if(e4ug)    b2Hints.push('Baue regelmäßige Blickpausen in die Ferne ein.');
+  if(S.e5===1) b2Hints.push('Unterbrüch lange Bildschirmphasen häufiger.');
+  if(S.e6===1) b2Hints.push('Gönn deinen Augen auch in der Freizeit echte Pausen.');
+  if(S.e7===1) b2Hints.push('Achte auf eine aufrechte, frontale Sitzhaltung.');
+  if(e8ug)    b2Hints.push('Lass prüfen, ob deine Korrektion zur Bildschirmarbeit passt.');
+  if(S.e9===1) b2Hints.push('Bring deine Bildschirme auf möglichst gleiche Distanz und Höhe.');
+  if(S.e10===1) b2Hints.push('Erinnere dich bewusst ans vollständige Blinzeln.');
+  if(S.e11===1) b2Hints.push('Verbessere wenn möglich Tageslicht und Lichtumgebung.');
+  if(S.e12===1) b2Hints.push('Stimme die Bildschirmhelligkeit auf dein Umgebungslicht ab.');
+  if(e13ug)   b2Hints.push('Halte dein Smartphone höher, sodass du den Kopf gerade halten kannst.');
+
+  // B3 score (R1-R7 reverse)
+  const b3Score = ['r1','r2','r3','r4','r5','r6','r7'].reduce((s,k)=>s+rev(k),0);
+  // SF flag (SF1-SF3 natural, SF4 reversed for flag)
+  const sfSum = nat('sf1') + nat('sf2') + nat('sf3') + (3 - nat('sf4'));
+  const sfFlag = sfSum >= 6;
+
+  // B4 score
+  const b4Score = ['t1','t2','t3','t4','t5','t6','t7'].reduce((s,k)=>s+nat(k),0)
+                + ['tv1','tv2','tv3','tv4','tv5'].reduce((s,k)=>s+rev(k),0);
+  const bl1 = S.bl1 >= 2;
+  const bl2 = S.bl2 >= 2;
+  const bl3 = S.bl3 >= 2;
+  const bl4 = S.bl4 >= 2;
+
+  // B5 score
+  const b5Score = ['v1','v2','v3','v4','v5','v6','v7','v8','v9','v10'].reduce((s,k)=>s+nat(k),0);
+  const v9Cta = S.v9 >= 2;
+
+  return { b2Score, b2Hints, b3Score, sfFlag, b4Score, bl1, bl2, bl3, bl4, b5Score, v9Cta };
+}
+
+// ============================================================
+// RESULTS RENDERING
+// ============================================================
+function pill(cls, txt) { return `<span class="score-pill ${cls}">${txt}</span>`; }
+function flag(cls, lbl, txt) { return `<div class="flag-card ${cls}"><div class="flag-lbl">${lbl}</div><div class="flag-txt">${txt}</div></div>`; }
+
+function renderResults() {
+  const C = compute();
+  const periMeno = S.h1 === 4 || S.h1 === 5;
+  const meno     = S.h1 === 5;
+  const h4active = S.h4 === 2;
+  const h2Autoimmun = S.h2.includes(3);
+  const h2b = S.h2.includes(5);
+  const e8ug = S.e8 === 2 || S.e8 === 3;
+
+  let html = '';
+
+  // ---- B1 ----
+  const h1Texts = [
+    'Auch wenn du aktuell keine Beschwerden hast, lernst du in Woche 5, wie Hormone und Augen zusammenhängen. Das ist für jede Frau relevant.',
+    'Ein veränderter Zyklus kann auf hormonelle Schwankungen hinweisen. Östrogen und Progesteron beeinflussen deinen Tränenfilm direkt. In Woche 5 und 6 ordnen wir das gemeinsam ein.',
+    'In der Schwangerschaft verändert sich dein Hormonhaushalt grundlegend. Das kann sich auf deinen Tränenfilm auswirken, wie stark, ist individuell. In Woche 5 und 6 lernst du, was dahintersteckt.',
+    'Stillzeit ist eine hormonell intensive Phase. Prolaktin kann den Östrogenspiegel senken und damit möglicherweise deinen Tränenfilm beeinflussen. In Woche 5 und 6 erfährst du mehr dazu.',
+    'Die Perimenopause ist die hormonell instabilste Phase im weiblichen Leben. Östrogen und Progesteron schwanken und sinken. Das wirkt direkt auf deinen Tränenfilm. Diese Phase kann mehrere Jahre dauern, und du bist damit nicht allein. Woche 5 und 6 sind für dich besonders relevant.',
+    'In der Postmenopause sind Östrogen- und Androgenspiegel dauerhaft niedrig. Das ist die Lebensphase mit der stärksten wissenschaftlichen Datenlage zum Thema Tränenfilm und Hormone. Es ist gut erklärt, was bei dir passiert. Und es gibt konkrete Wege, damit umzugehen. Woche 5 und 6 zeigen dir, was hilft.'
+  ];
+  const h2Texts = {
+    0: 'PCOS verändert deinen Androgenhaushalt. Das wirkt sich nicht nur auf deinen Zyklus aus, sondern kann auch die Meibomdrüse beeinflussen, die deinen Tränenfilm stabilisiert. In Woche 5 und 6 lernst du, was das für deine Augen bedeutet.',
+    1: 'Schilddrüsenerkrankungen können den Tränenfilm auf unterschiedliche Weise beeinflussen, je nachdem ob die Schilddrüse zu wenig oder zu viel produziert. Den Augenbezug kennst du vielleicht noch nicht. In Woche 5 und 6 ordnen wir das ein.',
+    2: 'Der Zusammenhang zwischen Endometriose und Augen ist noch wenig erforscht, aber biologisch plausibel. Systemische Entzündung und die Schmerzmittel, die viele Frauen mit Endometriose nehmen, können die Augenoberfläche zusätzlich belasten. Woche 5 und 6 geben dir den Kontext dazu.',
+    3: 'Autoimmunerkrankungen können die Augenoberfläche direkt betreffen. Bei Sjögren-Syndrom ist das eines der Leitsymptome, bei Lupus und rheumatoider Arthritis gut dokumentiert. Lass deine Augenoberfläche bei deinem nächsten Augenarztbesuch gezielt ansprechen.',
+    4: 'Um besser einordnen zu können, wie dein Mittel deinen Tränenfilm beeinflusst, folgt eine kurze Einordnung.',
+    5: 'Manche Medikamente können Schleimhäute im ganzen Körper austrocknen, einschließlich der Augenoberfläche. Das ist kein Grund zur Sorge, aber ein relevanter Kontext für deinen Tränenfilm. Sprich das bei deiner nächsten Untersuchung an.'
+  };
+  const h2aTexts = [
+    'Die kombinierte Pille wirkt antiandrogen. Das kann die Meibomdrüse beeinflussen, die für die Lipidschicht deines Tränenfilms zuständig ist. Das ist der stärkste hormonelle Zusammenhang in dieser Gruppe. In Woche 5 und 6 erklären wir, was das konkret bedeutet.',
+    'Rein gestagenhaltige Verhütungsmittel haben ein anderes Risikoprofil als die kombinierte Pille. Ein Einfluss auf den Tränenfilm ist möglich, aber weniger gut belegt. Woche 5 und 6 geben dir den Kontext.',
+    'Hormonersatztherapie kann den Tränenfilm sowohl positiv als auch negativ beeinflussen, je nach Applikationsform und Zusammensetzung. Die Datenlage ist gemischt und noch nicht abschließend. In Woche 5 ordnen wir das gemeinsam ein.',
+    'Kinderwunschbehandlungen erzeugen starke Hormonschwankungen. Das kann den Tränenfilm während der Behandlungsphase akut beeinflussen. Das ist zeitlich begrenzt und biologisch erklärbar. Woche 5 und 6 geben dir den Kontext.',
+    'Hormonell wirksame Mittel können den Tränenfilm beeinflussen. Wenn du dir nicht sicher bist, was du nimmst, frag bei deinem nächsten Arztbesuch nach. Das ist ein einfacher, sinnvoller Schritt.'
+  ];
+
+  html += '<div class="area-card">';
+  html += '<div class="area-card-title">Hormone &amp; Auge</div>';
+  html += pill('pill-flag', 'Kontext');
+
+  // H1 text – H4 can override "no flag"
+  const h1Idx = S.h1 !== null ? S.h1 : 0;
+  const showH1Flag = h1Idx !== 0 || h4active;
+  html += `<div class="result-text">${h1Texts[h1Idx]}</div>`;
+
+  // H2 flags
+  const h2Active = S.h2.filter(i => i !== 6 && i !== 4);
+  h2Active.forEach(i => {
+    const isStrong = i === 3;
+    html += flag(isStrong ? 'strong' : '', isStrong ? 'Wichtiger Hinweis' : 'Einordnung', h2Texts[i]);
+  });
+  // H2 = hormonell wirksame Mittel → show H2a texts
+  if (S.h2.includes(4)) {
+    S.h2a.forEach(i => { html += flag('', 'Dein hormonelles Mittel', h2aTexts[i]); });
+  }
+  // H2b
+  if (h2b) { html += flag('', 'Medikamente &amp; Tränenfilm', h2Texts[5]); }
+
+  // H3
+  const h3Texts = [null,
+    'Gut, dass du das bemerkst. Trockenheitsgefühl an Schleimhäuten außerhalb der Augen kann mit deiner Augenoberfläche zusammenhängen. Es lohnt sich, das im Blick zu behalten.',
+    'Deutliches und regelmäßiges Trockenheitsgefühl im ganzen Körper ist ein Hinweis, den wir ernst nehmen. Es kann auf eine systemische Ursache hindeuten, die auch deine Augenoberfläche betrifft. Sprich das bei deiner Hausärztin oder Fachärztin an.'
+  ];
+  if (S.h3 >= 1) { html += flag(S.h3 === 2 ? 'strong' : '', 'Systemisches Trockenheitsgefühl', h3Texts[S.h3]); }
+
+  // H4
+  const h4Texts = [
+    'Das heißt nicht, dass dein Zyklus keinen Einfluss auf deine Augen hat. In Woche 5 lernst du, warum dieser Zusammenhang für jede Frau relevant ist.',
+    'Dass du das wahrnimmst, ist schon viel wert. Zyklische Veränderungen an den Augen sind real, aber oft subtil. In Woche 5 bekommst du den Erklärungsrahmen dafür.',
+    'Deine Beobachtung ist biologisch erklärbar. Im Prämenstruum sinken Östrogen und Progesteron, das verändert die Stabilität deines Tränenfilms messbar. Woche 5 und 6 sind für dich besonders relevant. Dort lernst du, was hinter diesen Schwankungen steckt und was du tun kannst.'
+  ];
+  if (S.h4 !== null) { html += flag('', 'Zyklische Augenbeschwerden', h4Texts[S.h4]); }
+
+  // Typ 2 cross: Autoimmun + H3 deutlich
+  if (h2Autoimmun && S.h3 === 2) {
+    html += flag('strong', 'Wichtigster Hinweis', 'Die Kombination aus einer Autoimmunerkrankung und deutlichem systemischem Trockenheitsgefühl sollte gezielt und bald bei deiner Fachärztin oder deinem Facharzt angesprochen werden.');
+  }
+  html += '</div>';
+
+  // ---- B2 ----
+  const b2 = C.b2Score;
+  const b2pill = b2 === 0 ? ['pill-green','Optimal eingerichtet'] : b2 <= 2 ? ['pill-mid','Einzelne Stellschrauben'] : ['pill-high','Mehrere Hebel'];
+  const b2texts = [
+    'Dein Arbeitsplatz ist gut auf deine Augen abgestimmt. Das ist eine starke Grundlage. In Woche 2 siehst du, warum genau diese Dinge so viel ausmachen und wie du das auch bei Veränderungen hältst.',
+    'Du bist grundsätzlich gut aufgestellt. Ein bis zwei Stellschrauben tauchen auf. Die gute Nachricht: Fast jede hat diese Lücken, und sie lassen sich schnell schließen. Woche 2 zeigt dir konkret, wo du ansetzt.',
+    'Mehrere Faktoren deiner Bildschirmarbeit belasten deine Augen gerade unnötig. Das ist kein Versäumnis. Viele Frauen merken erst im Kurs, was sich über Jahre eingeschlichen hat. Ergonomie ist eine der schnellsten Stellschrauben überhaupt. Was du hier veränderst, wirkt oft schon nach wenigen Tagen. Woche 2 zeigt dir, wo du anfängst.'
+  ];
+  const b2ti = b2 === 0 ? 0 : b2 <= 2 ? 1 : 2;
+  html += '<div class="area-card">';
+  html += '<div class="area-card-title">Augenfreundliche Ergonomie</div>';
+  html += pill(b2pill[0], b2pill[1] + ' (' + b2 + ' von 13)');
+  html += `<div class="result-text">${b2texts[b2ti]}</div>`;
+  if (C.b2Hints.length > 0) {
+    html += '<ul class="hints-list">' + C.b2Hints.map(h => `<li>${h}</li>`).join('') + '</ul>';
+  }
+  // B2 cross: Peri/Meno + E8 ungünstig
+  if (periMeno && e8ug) {
+    html += flag('cross', 'Zusatz: Hormonelle Phase', 'Perimenopausale Hormonveränderungen können das Scharfstellen in der Nähe beeinflussen. Das macht eine auf den Bildschirm abgestimmte Korrektion in dieser Lebensphase besonders wichtig.');
+  }
+  html += '</div>';
+
+  // ---- B3 ----
+  const b3 = C.b3Score;
+  const b3pill = b3 <= 7 ? ['pill-green','Gut etabliert'] : b3 <= 14 ? ['pill-mid','Teils etabliert'] : ['pill-high','Viel Potenzial'];
+  const b3texts = [
+    'Du hast dir bereits gute Wege erarbeitet, mit Anspannung umzugehen. Dein Nervensystem und deine Augen profitieren davon mehr, als du vielleicht denkst. In Woche 3 und 4 baust du darauf auf und verfeinerst, was schon trägt.',
+    'Du bringst schon einiges mit. Und es gibt noch Raum, deine Regulation zu stärken. Anspannung früh zu bemerken und ihr etwas entgegenzusetzen ist eine Fähigkeit, die sich üben lässt. Genau das machst du in Woche 3 und 4, Schritt für Schritt.',
+    'Im Moment bleibt wenig Raum, um bewusst gegenzusteuern. Das spüren auch deine Augen. Das ist kein Versäumnis, sondern meistens eine Frage fehlender Werkzeuge. Genau die bekommst du in Woche 3 und 4.'
+  ];
+  const b3ti = b3 <= 7 ? 0 : b3 <= 14 ? 1 : 2;
+  html += '<div class="area-card">';
+  html += '<div class="area-card-title">Resilienz &amp; Stressregulation</div>';
+  html += pill(b3pill[0], b3pill[1] + ' (' + b3 + '/21)');
+  html += `<div class="result-text">${b3texts[b3ti]}</div>`;
+  if (C.sfFlag) {
+    let sfTxt = 'Dein allgemeines Stresslevel wirkt gerade erhöht. Das ist für deine Augen relevant, weil Anspannung über dein Nervensystem direkt auf Tränenfilm und Lidschlag wirkt. Die Übungen in Woche 3 und 4 setzen genau hier an. Wenn die Belastung über den Bildschirmalltag hinausgeht, hol dir auch außerhalb dieses Kurses Unterstützung.';
+    // Cross B1×B3: Peri/Meno + SF-Flag + schlechter Schlaf (SF4 <= 1)
+    if (periMeno && S.sf4 <= 1) {
+      sfTxt += ' Wenn dein Schlaf durch Schwitzen, Herzrasen oder Wachphasen unterbrochen wird, kann das hormonelle Ursachen haben. In deiner Lebensphase ist das biologisch häufig.';
+    }
+    html += flag('strong', 'Allgemeines Stresslevel', sfTxt);
+  } else {
+    html += flag('', 'Allgemeines Stresslevel', 'Dein allgemeines Stresslevel wirkt aktuell nicht erhöht. Eine gute Basis für die Übungen in Woche 3 und 4.');
+  }
+  // Cross B3×B5 is added in B5 section
+  // Cross SF3 + R7
+  if (S.sf3 >= 2 && S.r7 <= 1) {
+    html += flag('cross', 'Muster erkannt', 'Schwer abschalten nach dem Bildschirmtag und Anspannung in Augen und Gesicht sind dasselbe Muster aus zwei Perspektiven. Woche 3 und 4 setzen genau hier an.');
+  }
+  html += '</div>';
+
+  // ---- B4 ----
+  const b4 = C.b4Score;
+  const b4pill = b4 <= 12 ? ['pill-green','Stabil'] : b4 <= 24 ? ['pill-mid','Erste Anzeichen'] : ['pill-high','Deutliche Belastung'];
+  let b4text = b4 <= 12
+    ? 'Dein Tränenfilm wirkt stabil und gut versorgt. Das ist eine starke Grundlage. Im Kursverlauf lernst du, wie du das auch in fordernden Phasen hältst und was ihn langfristig schützt.'
+    : b4 <= 24
+    ? 'Dein Tränenfilm sendet Signale. Erste Belastungszeichen sind da. Das ist der richtige Moment genauer hinzuschauen, weil sich hier noch viel sanft auffangen lässt. In Woche 4 und 5 lernst du, was deinen Tränenfilm stabilisiert und wie du gezielt gegensteuern kannst.'
+    : 'Dein Tränenfilm ist gerade deutlich gefordert. Das fühlt sich oft hartnäckig an. Und genau deshalb ist es gut, dass du jetzt hinschaust. In Woche 4 und 5 arbeitest du direkt daran. Wenn die Beschwerden ausgeprägt sind, lass deine Augenoberfläche parallel zum Kurs augenärztlich abklären.';
+  // TV2 hint
+  if (S.tv2 <= 1) { b4text += ' Hydration unterstützt deinen Körper als Ganzes. Ob sie direkt auf die Tränenproduktion wirkt, ist wissenschaftlich noch nicht abschließend belegt.'; }
+  // TV5 hints
+  if (S.tv5 === 0 || S.tv5 === 1) { b4text += ' Falls du noch keine Benetzungstropfen nutzt, kann das eine einfache erste Maßnahme sein.'; }
+  else if (S.tv5 >= 2) { b4text += ' Wenn du regelmäßig Tropfen nutzt, lass beim nächsten Besuch prüfen, ob das Produkt wirklich zu deinem Tränenfilmtyp passt.'; }
+
+  html += '<div class="area-card">';
+  html += '<div class="area-card-title">Dein Tränenfilm</div>';
+  html += pill(b4pill[0], b4pill[1] + ' (' + b4 + '/36)');
+  html += `<div class="result-text">${b4text}</div>`;
+
+  // BL flags
+  if (C.bl1) {
+    let t = 'Morgenbetonte Beschwerden können auf eine Beteiligung des Lidrands hinweisen. Sprich das beim nächsten Augenarzt- oder Augenoptiktermin gezielt an.';
+    if (S.tv3 <= 1) t += ' Deine Morgenbetonung und die fehlende Lidrandpflege passen zusammen. Das ist eine der wichtigsten Stellen, an der du jetzt ansetzen kannst. Im Modul zur Lidrandpflege zeige ich dir wie.';
+    if (S.t5 >= 2) t += ' Lichtempfindlichkeit und morgenbetonte Beschwerden zusammen können auf eine entzündliche Komponente hinweisen. Sprich das beim nächsten Augenarzttermin gezielt an.';
+    html += flag('strong', 'Morgenbetonung (BL1)', t);
+  }
+  if (C.bl2) { html += flag('', 'Lidrandentzündung (BL2)', 'Wiederkehrende Lidrandentzündungen gehören abgeklärt. Bei chronischem Verlauf kann Demodex eine Rolle spielen. Das lässt sich nur durch eine Untersuchung feststellen.'); }
+  if (C.bl3) {
+    let t = 'Juckreiz an Augen oder Lidrändern weist eher auf eine allergische oder entzündliche Ursache hin als auf trockene Augen. Lass das augenärztlich abklären.';
+    if (S.t7 >= 2) t += ' Rötung und Juckreiz zusammen weisen eher auf eine allergische oder entzündliche Ursache hin als auf trockene Augen. Das lohnt sich abzuklären.';
+    html += flag('', 'Juckreiz (BL3)', t);
+  }
+  if (C.bl4) {
+    let t = 'Eyeliner an der inneren Lidkante ist einer der häufigsten vermeidbaren Gründe für eine gestörte Meibomdrüsenfunktion. Im Modul zur Lidrandpflege lernst du, wie du damit umgehst und was du stattdessen tun kannst.';
+    if (S.tv3 <= 1) t += ' Eyeliner an der inneren Lidkante und fehlende Lidrandpflege belasten dieselbe Stelle. Das Modul zur Lidrandpflege zeigt dir, wie du beides veränderst.';
+    html += flag('', 'Tightlining (BL4)', t);
+  }
+
+  // KL1 flag
+  const kl1Texts = [null,
+    'Kontaktlinsen können den Tränenfilm belasten. In Woche 2 findest du konkrete Hinweise für Linsenträgerinnen.',
+    'Pflegemittel enthalten oft Konservierungsstoffe, die die Augenoberfläche zusätzlich reizen können. Bei häufigen Beschwerden lohnt es sich, die Verträglichkeit deines Pflegemittels beim Augenoptiker oder Augenarzt anzusprechen. In Woche 2 erfährst du mehr dazu.',
+    'Formstabile Linsen können mechanisch auf den Lidrand wirken und die Tränenfilmverteilung beeinflussen. Das Risikoprofil ist anders als bei weichen Linsen, aber nicht weniger relevant. Bei Beschwerden lass Geometrie und Sitz beim Augenoptiker oder Augenarzt überprüfen.'
+  ];
+  if (S.kl1 >= 1) {
+    let klTxt = kl1Texts[S.kl1];
+    if (S.kl1 === 2 && b4 >= 13) klTxt += ' Da dein Tränenfilm-Score erhöht ist, lohnt sich eine gezielte Prüfung der Pflegemittelverträglichkeit beim Augenoptiker.';
+    if (S.kl1 === 3 && b4 >= 13) klTxt += ' Da dein Tränenfilm-Score erhöht ist, empfehle ich, Linsensitz und -geometrie beim Augenoptiker prüfen zu lassen.';
+    html += flag('', 'Kontaktlinsen (KL1)', klTxt);
+  }
+
+  // Cross B1×B4
+  if (periMeno && b4 >= 13 && b4 <= 24) {
+    html += flag('cross', 'Zusammenhang Hormone & Tränenfilm', 'Dein Ergebnis in diesem Bereich hängt möglicherweise auch mit deiner hormonellen Phase zusammen. Östrogen und Androgene beeinflussen deinen Tränenfilm direkt.');
+  }
+  if (meno && b4 >= 25) {
+    html += flag('cross', 'Zusammenhang Hormone & Tränenfilm', 'Dein Ergebnis in diesem Bereich hängt möglicherweise auch mit deiner hormonellen Phase zusammen. Östrogen und Androgene beeinflussen deinen Tränenfilm direkt. Lass deine Augenoberfläche bei deinem nächsten Augenarztbesuch gezielt ansprechen.');
+  }
+  if (h2b && b4 >= 13) {
+    html += flag('cross', 'Medikamente & Tränenfilm', 'Manche Medikamente können die Augenoberfläche zusätzlich belasten. Das kann deinen Wert in diesem Bereich beeinflussen. Sprich beides bei deinem nächsten Termin an.');
+  }
+  // Cross H3 deutlich + B4 >= 13
+  if (S.h3 === 2 && b4 >= 13) {
+    html += flag('cta', 'Handlungsempfehlung', 'Systemisches Trockenheitsgefühl und deutliche Augenbeschwerden zusammen sollten augenärztlich abgeklärt werden. Lass dir bei deinem nächsten Besuch beides gezielt anschauen.');
+  }
+  // Cross B2×B4: E11 ungünstig + TV4 nie
+  if (S.e11 === 1 && S.tv4 === 0) {
+    html += flag('cross', 'Raumklima-Lücke', 'Sowohl die Lichtumgebung als auch die Luftfeuchtigkeit an deinem Arbeitsplatz haben Verbesserungspotenzial. Woche 2 gibt dir konkrete Maßnahmen für beides.');
+  }
+  html += '</div>';
+
+  // ---- B5 ----
+  const b5 = C.b5Score;
+  const b5pill = b5 <= 10 ? ['pill-green','Unauffällig'] : b5 <= 20 ? ['pill-mid','Erste Anzeichen'] : ['pill-high','Deutliche Symptomatik'];
+  const b5texts = [
+    'Deine Augen kommen mit der Naharbeit aktuell gut zurecht. Auch dein Körper meldet sich wenig. In Woche 6 lernst du Übungen aus dem Visualtraining kennen, die das so bleiben lassen.',
+    'Deine Augen zeigen erste Belastungszeichen bei längerer Naharbeit. Das ist häufig und gut beeinflussbar. Solche Beschwerden hängen oft mit der Daueranspannung beim Fokussieren zusammen oder damit, dass deine Korrektion nicht optimal auf den Bildschirm abgestimmt ist. Woche 6 adressiert beides direkt.',
+    'Deine Augen sind bei der Naharbeit spürbar gefordert. Auch dein Körper meldet sich. Das nehmen wir ernst. In Woche 6 arbeitest du gezielt daran. Wenn die Beschwerden anhalten, lass deine Augen zusätzlich augenoptisch abklären. Manches lässt sich am besten über die richtige Korrektion lösen.'
+  ];
+  const b5ti = b5 <= 10 ? 0 : b5 <= 20 ? 1 : 2;
+  html += '<div class="area-card">';
+  html += '<div class="area-card-title">Sehbeschwerden &amp; Augenfunktion</div>';
+  html += pill(b5pill[0], b5pill[1] + ' (' + b5 + '/30)');
+  html += `<div class="result-text">${b5texts[b5ti]}</div>`;
+  // V9 CTA
+  if (C.v9Cta) {
+    html += flag('cta', 'Wichtige Abklärung', 'Vorübergehendes Doppeltsehen beim Fernblick nach Bildschirmarbeit ist ein Hinweis, der genauer angeschaut werden sollte. Lass das augenoptisch oder augenärztlich abklären.');
+  }
+  // Cross B3×B5: R6 niedrig + V1 hoch
+  if (S.r6 <= 1 && S.v1 >= 2) {
+    html += flag('cross', 'Abschalt-Muster', 'Deine Augen bleiben auch nach der Arbeit im Anspannungsmodus. Genau das adressieren Woche 3 und 4.');
+  }
+  // Cross B1×B5: Peri/Meno + B5 >= 11
+  if (periMeno && b5 >= 11) {
+    html += flag('cross', 'Zusammenhang Hormone & Sehfunktion', 'Östrogen-Rezeptoren im Ziliarmuskel erklären, warum Scharfstellen in dieser Lebensphase etwas mehr Aufwand bedeuten kann. Woche 6 nimmt das gezielt auf.');
+  }
+  // Typ 3: T4 hoch + V2 hoch
+  if (S.t4 >= 2 && S.v2 >= 2) {
+    html += flag('cross', 'Zwei verschiedene Systeme', 'Deine Symptome kommen aus zwei verschiedenen Systemen. Was sich beim Blinzeln bessert, liegt am Tränenfilm. Was sich beim Fernblick bessert, liegt an der Fokusmuskulatur. Woche 4 adressiert den Tränenfilm, Woche 6 die Fokusmuskulatur.');
+  }
+  html += '</div>';
+
+  document.getElementById('results-content').innerHTML = html;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateNav();
+</script>
+</body>
+</html>
